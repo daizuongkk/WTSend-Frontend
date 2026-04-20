@@ -1,0 +1,64 @@
+import type { Conversation, Message } from "./chat";
+import type { User } from "./user";
+
+export interface AuthState {
+  accessToken: string | null;
+  user: User | null;
+  loading: boolean;
+  clearState: () => void;
+  signUp: (
+    username: string,
+    password: string,
+    email: string,
+    firstName: string,
+    lastName: string,
+  ) => Promise<void>;
+
+  signIn: (username: string, password: string) => Promise<void>;
+
+  signOut: () => Promise<void>;
+
+  fetchMe: () => Promise<void>;
+
+  refresh: () => Promise<void>;
+
+  initAuth: () => Promise<void>;
+
+  setAccessToken: (accessToken: string) => void;
+}
+
+export interface ThemeState {
+  isDark: boolean;
+  toggleTheme: () => void;
+  setTheme: (dark: boolean) => void;
+}
+
+export interface ChatState {
+  conversations: Conversation[];
+  messages: Record<
+    string,
+    {
+      items: Message[];
+      hasMore: boolean;
+      nextCursor?: string | null;
+    }
+  >;
+  activeConversationId: number | null;
+  convoLoading: boolean;
+  messageLoading: boolean;
+  reset: () => void;
+  setActiveConversation: (id: number | null) => void;
+  fetchConversations: () => Promise<void>;
+  fetchMessages: (conversationId?: number) => Promise<void>;
+  sendDirectMessage: (
+    recipientId: string,
+    content: string,
+    imgUrl?: string,
+  ) => Promise<void>;
+
+  sendGroupMessage: (
+    conversationId: number,
+    content: string,
+    imgUrl?: string,
+  ) => Promise<void>;
+}

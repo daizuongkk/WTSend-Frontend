@@ -1,0 +1,53 @@
+import api from "@/lib/axios";
+import type { Conversation, Message } from "@/types/chat";
+
+interface FetchMessageProps {
+  messages: Message[];
+  cursor?: string;
+}
+
+const pageLimit = 50;
+
+export const chatService = {
+  async fetchConversations(): Promise<Conversation[]> {
+    const res = await api.get("/conversations");
+    return res.data;
+  },
+
+  async fetchMessages(id: number, cursor: string): Promise<FetchMessageProps> {
+    const res = await api.get(
+      `/messages/${id}?limit=${pageLimit}&cursor=${cursor}`,
+    );
+    return {
+      messages: res.data.messages,
+      cursor: res.data.nextCursor,
+    };
+  },
+
+  async sendDirectMessage(
+    recipientId: string,
+    conversationId?: number,
+    imgUrl?: string,
+    content: string = "",
+  ) {
+    const res = await api.post("/messages/direct", {
+      recipientId,
+      content,
+      imgUrl,
+      conversationId,
+    });
+    return res.data.message;
+  },
+  async sendGroupMessage(
+    conversationId: number,
+    imgUrl: string,
+    content: string = "",
+  ) {
+    const res = await api.post("/messages/group", {
+      content,
+      imgUrl,
+      conversationId,
+    });
+    return res.data.message;
+  },
+};
