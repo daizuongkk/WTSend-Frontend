@@ -1,10 +1,11 @@
+import { type Socket } from "socket.io-client";
 import type { Conversation, Message } from "./chat";
 import type { User } from "./user";
-
 export interface AuthState {
   accessToken: string | null;
   user: User | null;
   loading: boolean;
+  authInitialized: boolean;
   clearState: () => void;
   signUp: (
     username: string,
@@ -61,4 +62,16 @@ export interface ChatState {
     content: string,
     imgUrl?: string,
   ) => Promise<void>;
+
+  addMessage: (message: Message) => Promise<void>;
+
+  updateConversation: (conversation: Conversation) => void;
+  markAsSeen: () => Promise<void>;
+}
+
+export interface SocketState {
+  socket: Socket | null;
+  connectSocket: () => void;
+  onlineUsers: string[];
+  disconnectSocket: () => void;
 }

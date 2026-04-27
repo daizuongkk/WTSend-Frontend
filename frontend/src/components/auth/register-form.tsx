@@ -1,6 +1,5 @@
 import { GalleryVerticalEnd } from "lucide-react";
 
-import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import {
   Field,
@@ -10,13 +9,13 @@ import {
   FieldSeparator,
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { z } from "zod";
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { AnimatedFieldError } from "../ui/animated-field-errors";
+import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/stores/useAuthStore";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useForm } from "react-hook-form";
 import { Link, useNavigate } from "react-router";
-import { toast } from "sonner";
+import { z } from "zod";
+import { AnimatedFieldError } from "../ui/animated-field-errors";
 
 const signUpSchema = z
   .object({

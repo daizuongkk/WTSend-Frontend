@@ -6,10 +6,11 @@ import ChatCard from "./ChatCard";
 import StatusBadge from "./StatusBadge";
 import UnreadCountBadge from "./UnreadCountBadge";
 import UserAvatar from "./UserAvatar";
+import { useSocketStore } from "@/stores/useSocketStore";
 
 const DirectMessageCard = ({ convo }: { convo: Conversation }) => {
   const { user } = useAuthStore();
-
+  const { onlineUsers } = useSocketStore();
   const {
     activeConversationId,
     setActiveConversation,
@@ -50,7 +51,13 @@ const DirectMessageCard = ({ convo }: { convo: Conversation }) => {
             name={otherUser.displayName ?? ""}
             avatarUrl={otherUser.avatarUrl ?? undefined}
           />
-          <StatusBadge status="online" />
+          <StatusBadge
+            status={
+              onlineUsers.includes(otherUser?.userId ?? "")
+                ? "online"
+                : "offline"
+            }
+          />
           {unreadCounts > 0 && <UnreadCountBadge unreadCounts={unreadCounts} />}
         </>
       }
@@ -63,7 +70,9 @@ const DirectMessageCard = ({ convo }: { convo: Conversation }) => {
               : "text-muted-foreground",
           )}
         >
-          {lastMessage}
+          {convo.lastMessage?.sender.id === user.id
+            ? `Bạn: ${lastMessage}`
+            : lastMessage}
         </p>
       }
     />

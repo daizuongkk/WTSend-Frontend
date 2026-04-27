@@ -24,6 +24,7 @@ const MessageInput = ({ selectedConvo }: { selectedConvo: Conversation }) => {
         const participants = selectedConvo.participants;
         const otherUser = participants.find((p) => p.userId !== user.id);
 
+        if (!otherUser) return;
         await sendDirectMessage(otherUser.userId, currentValue);
       } else {
         await sendGroupMessage(selectedConvo.id, "", currentValue);

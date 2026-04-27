@@ -111,6 +111,80 @@ export const useChatStore = create<ChatState>()(
           console.error("Lỗi xảy ra khi gửi group message", error);
         }
       },
+
+      addMessage: async (message) => {
+        try {
+          const { user } = useAuthStore.getState();
+          const { fetchMessages } = get();
+          message.isOwn = message.sender.id === user?.id;
+
+          const convoId = message.conversationId;
+
+          let prevItems = get().messages[convoId]?.items ?? [];
+          if (prevItems.length === 0) {
+            await fetchMessages(message.conversationId);
+            prevItems = get().messages[convoId]?.items ?? [];
+          }
+
+          set((state) => {
+            if (prevItems.some((m) => m.id === message.id)) return state;
+
+            return {
+              messages: {
+                ...state.messages,
+                [convoId]: {
+                  items: [...prevItems, message],
+                  hasMore: state.messages[convoId].hasMore,
+                  nextCursor: state.messages[convoId].nextCursor ?? undefined,
+                },
+              },
+            };
+          });
+        } catch (error) {
+          console.error("Lỗi khi add message", error);
+        }
+      },
+
+      updateConversation: (conversation) => {
+        set((state) => ({
+          conversations: state.conversations.map((c) =>
+            c.id === conversation.id ? { ...c, ...conversation } : c,
+          ),
+        }));
+      },
+      markAsSeen: async () => {
+        try {
+          const { user } = useAuthStore.getState();
+          const { activeConversationId, conversations } = get();
+
+          if (!activeConversationId || !user) return;
+
+          const convo = conversations.find(
+            (c) => c.id === activeConversationId,
+          );
+          if (!convo) return;
+          const participant = convo.participants.find(
+            (p) => p.userId === user.id,
+          );
+
+          if (!participant) return;
+
+          if (participant.unreadCounts === 0) return;
+
+          await chatService.markAsSeen(activeConversationId);
+
+          set((state) => ({
+            conversations: state.conversations.map((c) => {
+              if (c.id === activeConversationId) {
+                get().updateConversation(c);
+              }
+              return c;
+            }),
+          }));
+        } catch (error) {
+          console.error("Lỗi khi mark as seen", error);
+        }
+      },
     }),
     {
       name: "chat-storage",

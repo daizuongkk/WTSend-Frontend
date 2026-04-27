@@ -6,10 +6,13 @@ import { Separator } from "../ui/separator";
 import UserAvatar from "./UserAvatar";
 import StatusBadge from "./StatusBadge";
 import GroupChatAvatar from "./GroupChatAvatar";
+import { useSocketStore } from "@/stores/useSocketStore";
 
 const ChatWindowHeader = ({ chat }: { chat?: Conversation }) => {
   const { conversations, activeConversationId } = useChatStore();
   const { user } = useAuthStore();
+
+  const { onlineUsers } = useSocketStore();
   chat = chat ?? conversations?.find((c) => c.id === activeConversationId);
 
   let otherUser;
@@ -43,7 +46,13 @@ const ChatWindowHeader = ({ chat }: { chat?: Conversation }) => {
                   type="sidebar"
                   name={otherUser?.displayName || "AloneDog"}
                 />
-                <StatusBadge status="online" />
+                <StatusBadge
+                  status={
+                    onlineUsers.includes(otherUser?.userId ?? "")
+                      ? "online"
+                      : "offline"
+                  }
+                />
               </>
             ) : (
               <GroupChatAvatar

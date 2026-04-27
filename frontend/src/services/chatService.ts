@@ -50,4 +50,9 @@ export const chatService = {
     });
     return res.data.message;
   },
+
+  async markAsSeen(conversationId: number) {
+    const res = await api.patch(`/conversations/${conversationId}`);
+    return res.data;
+  },
 };

@@ -1,7 +1,6 @@
+import { cn } from "@/lib/utils";
 import type { Participant } from "@/types/chat";
-import React from "react";
 import UserAvatar from "./UserAvatar";
-import { Ellipsis } from "lucide-react";
 
 interface GroupChatAvatarProps {
   participants: Participant[];
@@ -27,8 +26,19 @@ const GroupChatAvatar = ({ participants, type }: GroupChatAvatarProps) => {
       {avatars}
 
       {participants.length > limit && (
-        <div className="flex items-center z-10 justify-center size-8 rounded-full bg-muted ring-2 ring-background text-muted-foreground">
-          <Ellipsis className="size-4" />
+        // <UserAvatar
+        //   type={type}
+        //   name={`+${participants.length - limit}`}
+        //   avatarUrl={undefined}
+        // />
+        <div
+          className={cn(
+            "flex items-center justify-center rounded-full bg-gray-400 text-white font-semibold ring-2 ring-background",
+            type === "sidebar" && "size-12 text-base",
+            type === "chat" && "size-8 text-sm",
+          )}
+        >
+          +{participants.length - limit}
         </div>
       )}
     </div>

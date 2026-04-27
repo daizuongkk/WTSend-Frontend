@@ -4,6 +4,7 @@ export interface Participant {
   displayName: string;
   avatarUrl?: string | null;
   lastReadAt?: string | null;
+  lastSeenMessageId: number | null;
   unreadCounts: number;
   joinedAt: string;
 }
@@ -60,4 +61,5 @@ export interface Message {
   updatedAt?: string | null;
   createdAt: string;
   isOwn?: boolean;
+  isLastSeen?: boolean;
 }

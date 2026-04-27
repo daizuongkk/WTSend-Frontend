@@ -1,7 +1,9 @@
 import { cn, formatMessageTime } from "@/lib/utils";
 import type { Conversation, Message, Participant } from "@/types/chat";
-import { Badge } from "../ui/badge";
+import { useMemo } from "react";
+import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
 import { Card } from "../ui/card";
+import { Tooltip } from "../ui/tooltip";
 import UserAvatar from "./UserAvatar";
 
 interface MessageItemProps {
@@ -9,7 +11,6 @@ interface MessageItemProps {
   index: number;
   messages: Message[];
   selectedConvo: Conversation;
-  lastMessageStatus: "delivered" | "seen";
 }
 
 const MessageItem = ({
@@ -17,7 +18,6 @@ const MessageItem = ({
   index,
   messages,
   selectedConvo,
-  lastMessageStatus,
 }: MessageItemProps) => {
   const prev = messages[index - 1];
   const isGroupBreak =
@@ -25,10 +25,26 @@ const MessageItem = ({
     message.sender.id !== prev?.sender.id ||
     new Date(message.createdAt).getTime() -
       new Date(prev?.createdAt || 0).getTime() >
-      30000;
-  const participant = selectedConvo.participants.find(
+      30 * 60 * 1000;
+  const senderInfo = selectedConvo.participants.find(
     (p: Participant) => p.userId === message.sender.id,
   );
+
+  const viewers = useMemo(() => {
+    // Chỉ tính toán trạng thái "đã xem" cho tin nhắn của chính mình gửi đi
+    if (!message.isOwn) return [];
+
+    return selectedConvo.participants.filter(
+      (p) =>
+        p.userId !== message.sender.id && p.lastSeenMessageId === message.id,
+    );
+  }, [
+    selectedConvo.participants,
+    message.id,
+    message.isOwn,
+    message.sender.id,
+  ]);
+
   return (
     <>
       {/* time */}
@@ -49,8 +65,8 @@ const MessageItem = ({
             {isGroupBreak && (
               <UserAvatar
                 type="chat"
-                name={participant?.displayName ?? "Moji"}
-                avatarUrl={participant?.avatarUrl ?? undefined}
+                name={senderInfo?.displayName ?? "Alone Dog"}
+                avatarUrl={senderInfo?.avatarUrl ?? undefined}
               />
             )}
           </div>
@@ -92,19 +108,32 @@ const MessageItem = ({
               {formatMessageTime(new Date(message.createdAt))}
             </span>
           </div>
-
-          {message.isOwn && message.id === selectedConvo.lastMessage?.id && (
-            <Badge
-              variant="outline"
-              className={cn(
-                "text-xs px-1.5 py-0.5 h-4 border-0",
-                lastMessageStatus === "seen"
-                  ? "bg-primary/20 text-primary"
-                  : "bg-muted text-muted-foreground",
+          {message.isOwn && viewers.length > 0 && (
+            <div className="flex -space-x-1 mt-1 justify-end">
+              {viewers.map((viewer) => (
+                <Tooltip
+                  key={viewer.userId}
+                  // content={`Đã xem bởi ${viewer.displayName}`}
+                >
+                  <Avatar className="size-4 border border-background">
+                    <AvatarImage src={viewer.avatarUrl ?? undefined} />
+                    <AvatarFallback className="text-[8px]">
+                      {viewer.displayName.charAt(0)}
+                    </AvatarFallback>
+                  </Avatar>
+                </Tooltip>
+              ))}
+              {/* {selectedConvo.type === "DIRECT" && (
+                <span className="text-[10px] text-muted-foreground ml-1">
+                  Đã xem
+                </span>
+              )} */}
+              {message.isOwn && viewers.length === 0 && (
+                <span className="text-[10px] text-muted-foreground mt-1">
+                  Đã gửi
+                </span>
               )}
-            >
-              {lastMessageStatus}
-            </Badge>
+            </div>
           )}
         </div>
       </div>

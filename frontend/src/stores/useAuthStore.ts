@@ -12,12 +12,14 @@ export const useAuthStore = create<AuthState>()(
       accessToken: null,
       user: null,
       loading: false,
+      authInitialized: false,
 
       clearState: () => {
         set({
           accessToken: null,
           user: null,
           loading: false,
+          authInitialized: true,
         });
 
         localStorage.removeItem("auth-storage");
@@ -104,18 +106,19 @@ export const useAuthStore = create<AuthState>()(
       },
       initAuth: async () => {
         try {
+          set({ loading: true });
           const { accessToken, user } = get();
+
           if (!accessToken) {
             await get().refresh();
-          }
-          if (!user) {
+          } else if (!user) {
             await get().fetchMe();
           }
         } catch (error) {
           console.error(error);
           get().clearState();
         } finally {
-          set({ loading: false });
+          set({ loading: false, authInitialized: true });
         }
       },
 

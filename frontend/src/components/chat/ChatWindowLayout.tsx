@@ -5,18 +5,32 @@ import ChatWindowBody from "./ChatWindowBody";
 import ChatWindowHeader from "./ChatWindowHeader";
 import ChatWindowSkeletion from "./ChatWindowSkeletion";
 import MessageInput from "./MessageInput";
+import { useEffect } from "react";
 
 const ChatWindowLayout = () => {
   const {
     activeConversationId,
     conversations,
     messageLoading: loading,
-    messages,
+    markAsSeen,
   } = useChatStore();
 
   const selectedConvo =
     conversations?.find((c) => c.id === activeConversationId) ?? null;
 
+  useEffect(() => {
+    if (!selectedConvo) return;
+
+    const markSeen = async () => {
+      try {
+        await markAsSeen();
+      } catch (error) {
+        console.error(error);
+      }
+    };
+
+    markSeen();
+  }, [markAsSeen, selectedConvo]);
   if (!selectedConvo) return <ChatWelcomeScreen />;
   if (loading) return <ChatWindowSkeletion />;
   return (

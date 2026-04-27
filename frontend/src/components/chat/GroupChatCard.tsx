@@ -20,6 +20,7 @@ const GroupChatCard = ({ convo }: { convo: Conversation }) => {
   const unreadCounts =
     convo.participants.find((p) => p.userId === user.id)?.unreadCounts ?? 0;
   const name = convo.groupInfo?.name ?? "";
+  const lastMessage = convo.lastMessage;
   const handleSelectConversation = async (id: number) => {
     setActiveConversation(id);
     if (!messages[id]) {
@@ -44,7 +45,11 @@ const GroupChatCard = ({ convo }: { convo: Conversation }) => {
       }
       subtitle={
         <p className="text-sm truncate text-muted-foreground">
-          {convo.participants.length} thành viên{" "}
+          {lastMessage?.sender.id === user.id
+            ? "Bạn"
+            : lastMessage?.sender.displayName}
+          {": "}
+          {lastMessage?.content}
         </p>
       }
     />

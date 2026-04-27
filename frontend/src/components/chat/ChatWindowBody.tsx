@@ -8,11 +8,11 @@ const ChatWindowBody = () => {
     conversations,
     messages: allMessages,
   } = useChatStore();
-
-  const messages = allMessages[activeConversationId!]?.items ?? {};
+  const messages = allMessages[activeConversationId!]?.items ?? [];
   const selectedConvo = conversations.find(
     (c) => c.id === activeConversationId,
   );
+
   if (!selectedConvo) return <ChatWelcomeScreen />;
 
   if (!messages?.length)
@@ -32,7 +32,6 @@ const ChatWindowBody = () => {
             message={message}
             messages={messages}
             selectedConvo={selectedConvo}
-            lastMessageStatus="delivered"
           />
         ))}
       </div>
