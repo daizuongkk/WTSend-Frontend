@@ -19,13 +19,13 @@ const MessageItem = ({
   messages,
   selectedConvo,
 }: MessageItemProps) => {
-  const prev = messages[index - 1];
+  const prev = index + 1 < messages.length ? messages[index + 1] : undefined;
   const isGroupBreak =
     index === 0 ||
     message.sender.id !== prev?.sender.id ||
     new Date(message.createdAt).getTime() -
       new Date(prev?.createdAt || 0).getTime() >
-      30 * 60 * 1000;
+      30 * 60 * 60 * 1000;
   const senderInfo = selectedConvo.participants.find(
     (p: Participant) => p.userId === message.sender.id,
   );
@@ -47,12 +47,6 @@ const MessageItem = ({
 
   return (
     <>
-      {/* time */}
-      {isGroupBreak && (
-        <span className="flex justify-center text-xs text-muted-foreground px-1 pt-2">
-          {formatMessageTime(new Date(message.createdAt))}
-        </span>
-      )}
       <div
         className={cn(
           "flex gap-2 message-bounce mt-1",
@@ -137,6 +131,12 @@ const MessageItem = ({
           )}
         </div>
       </div>
+      {/* time */}
+      {isGroupBreak && (
+        <span className="flex justify-center text-xs text-muted-foreground px-1 pt-2">
+          {formatMessageTime(new Date(message.createdAt))}
+        </span>
+      )}
     </>
   );
 };

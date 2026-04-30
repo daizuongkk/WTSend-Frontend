@@ -2,7 +2,7 @@ import { useThemeStore } from "@/stores/useThemeStore";
 import { Smile } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover";
 import Picker from "@emoji-mart/react";
-import { data } from "react-router";
+import data from "@emoji-mart/data";
 interface EmojiPickerProps {
   onChange: (value: string) => void;
 }
@@ -23,7 +23,7 @@ const EmojiPicker = ({ onChange }: EmojiPickerProps) => {
         <Picker
           theme={isDark ? "dark" : "light"}
           data={data}
-          onEmojiSelect={(emoji: any) => onChange(emoji.native)}
+          onEmojiSelect={(emoji: { native: string }) => onChange(emoji.native)}
           emojiSize={24}
         />
       </PopoverContent>

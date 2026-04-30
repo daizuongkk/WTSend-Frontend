@@ -1,7 +1,7 @@
 import React from "react";
 
 const ChatWindowSkeletion = () => {
-  return <div>ChatWindowSkeletion</div>;
+  return <div></div>;
 };
 
 export default ChatWindowSkeletion;

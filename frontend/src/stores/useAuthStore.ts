@@ -21,10 +21,10 @@ export const useAuthStore = create<AuthState>()(
           loading: false,
           authInitialized: true,
         });
-
+        useChatStore.getState().reset();
         localStorage.removeItem("auth-storage");
         localStorage.removeItem("chat-storage");
-        useChatStore.getState().reset();
+        sessionStorage.clear();
       },
 
       signUp: async (username, password, email, firstName, lastName) => {
@@ -51,9 +51,8 @@ export const useAuthStore = create<AuthState>()(
 
       signIn: async (username, password) => {
         try {
+          get().clearState();
           set({ loading: true });
-          localStorage.clear();
-          useChatStore.getState().reset();
 
           const { accessToken, displayName } = await authService.signIn(
             username,

@@ -47,7 +47,7 @@ export const useChatStore = create<ChatState>()(
         if (nextCursor === null) return;
 
         set({ messageLoading: true });
-
+        await new Promise((r) => setTimeout(r, 300));
         try {
           const { messages: fetched, cursor } = await chatService.fetchMessages(
             convoId,
@@ -173,14 +173,14 @@ export const useChatStore = create<ChatState>()(
 
           await chatService.markAsSeen(activeConversationId);
 
-          set((state) => ({
-            conversations: state.conversations.map((c) => {
-              if (c.id === activeConversationId) {
-                get().updateConversation(c);
-              }
-              return c;
-            }),
-          }));
+          // set((state) => ({
+          //   conversations: state.conversations.map((c) => {
+          //     if (c.id === activeConversationId) {
+          //       get().updateConversation(c);
+          //     }
+          //     return c;
+          //   }),
+          // }));
         } catch (error) {
           console.error("Lỗi khi mark as seen", error);
         }

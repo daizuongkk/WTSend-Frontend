@@ -44,6 +44,7 @@ export const useSocketStore = create<SocketState>((set, get) => ({
       useChatStore.getState().updateConversation(updatedConversation);
     });
 
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     socket.on("read-message", ({ conversation, lastMessage }) => {
       useChatStore.getState().updateConversation(conversation);
     });

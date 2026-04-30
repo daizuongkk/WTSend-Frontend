@@ -1,11 +1,10 @@
 import { useChatStore } from "@/stores/useChatStore";
+import { useEffect } from "react";
 import { SidebarInset } from "../ui/sidebar";
 import ChatWelcomeScreen from "./ChatWelcomeScreen";
 import ChatWindowBody from "./ChatWindowBody";
 import ChatWindowHeader from "./ChatWindowHeader";
-import ChatWindowSkeletion from "./ChatWindowSkeletion";
 import MessageInput from "./MessageInput";
-import { useEffect } from "react";
 
 const ChatWindowLayout = () => {
   const {
@@ -17,7 +16,6 @@ const ChatWindowLayout = () => {
 
   const selectedConvo =
     conversations?.find((c) => c.id === activeConversationId) ?? null;
-
   useEffect(() => {
     if (!selectedConvo) return;
 
@@ -31,8 +29,9 @@ const ChatWindowLayout = () => {
 
     markSeen();
   }, [markAsSeen, selectedConvo]);
+
   if (!selectedConvo) return <ChatWelcomeScreen />;
-  if (loading) return <ChatWindowSkeletion />;
+  // if (loading) return <ChatWindowSkeletion />;
   return (
     <SidebarInset className="flex flex-col h-full flex-1 overflow-hidden rounded-sm shadow-md">
       <ChatWindowHeader chat={selectedConvo} />
