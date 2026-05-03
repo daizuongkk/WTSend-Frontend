@@ -55,4 +55,13 @@ export const chatService = {
     const res = await api.patch(`/conversations/${conversationId}`);
     return res.data;
   },
+
+  async createConversation(
+    type: "DIRECT" | "GROUP",
+    name: string,
+    memberIds: string[],
+  ) {
+    const res = await api.post("/conversations", { type, name, memberIds });
+    return res.data;
+  },
 };

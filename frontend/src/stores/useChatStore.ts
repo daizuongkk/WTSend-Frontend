@@ -3,6 +3,7 @@ import type { ChatState } from "@/types/store";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { useAuthStore } from "./useAuthStore";
+import { useSocketStore } from "./useSocketStore";
 
 export const useChatStore = create<ChatState>()(
   persist(
@@ -183,6 +184,37 @@ export const useChatStore = create<ChatState>()(
           // }));
         } catch (error) {
           console.error("Lỗi khi mark as seen", error);
+        }
+      },
+
+      addConvo: (convo) => {
+        set((state) => {
+          const exists = state.conversations.some((c) => c.id === convo.id);
+          if (exists) get().fetchMessages(convo.id);
+          return {
+            conversations: exists
+              ? state.conversations
+              : [convo, ...state.conversations],
+            activeConversationId: convo.id,
+          };
+        });
+      },
+      createConversation: async (type, name, memberIds) => {
+        try {
+          const conversation = await chatService.createConversation(
+            type,
+            name,
+            memberIds,
+          );
+          get().addConvo(conversation);
+          useSocketStore
+            .getState()
+            .socket?.emit("join-conversation", conversation.id);
+        } catch (error) {
+          console.error(
+            "Lỗi xảy ra khi gọi createConversation trong store",
+            error,
+          );
         }
       },
     }),

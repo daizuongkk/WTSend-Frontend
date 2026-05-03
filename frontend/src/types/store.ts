@@ -67,6 +67,12 @@ export interface ChatState {
 
   updateConversation: (conversation: Conversation) => void;
   markAsSeen: () => Promise<void>;
+  addConvo: (convo: Conversation) => void;
+  createConversation: (
+    type: "GROUP" | "DIRECT",
+    name: string,
+    memberIds: string[],
+  ) => Promise<void>;
 }
 
 export interface SocketState {

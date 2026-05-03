@@ -1,14 +1,23 @@
 import { useFriendStore } from "@/stores/useFriendStore";
 import { MessageCircleMore, Users } from "lucide-react";
-import { DialogContent, DialogHeader, DialogTitle } from "../ui/dialog";
+import {
+  DialogClose,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "../ui/dialog";
 import { Card } from "../ui/card";
 import UserAvatar from "../chat/UserAvatar";
+import { useChatStore } from "@/stores/useChatStore";
 
 const FriendListModal = () => {
   const { friends } = useFriendStore();
-
+  const { createConversation } = useChatStore();
+  const handleAddConversation = async (friendId: string) => {
+    await createConversation("DIRECT", "", [friendId]);
+  };
   return (
-    <DialogContent className="glass max-w-md ">
+    <DialogContent className="glass max-w-md  " aria-describedby={undefined}>
       <DialogHeader>
         <DialogTitle className="flex items-center gap-2 text-xl capitalize">
           <MessageCircleMore className="size-5" />
@@ -27,26 +36,28 @@ const FriendListModal = () => {
             </div>
           ) : (
             friends.map((f) => (
-              <Card
-                key={f.id}
-                className="p-3 cursor-pointer transition-smooth hover:shadow-soft glass hover:bg-muted/30 group/friendCard"
-              >
-                <div className="flex items-center gap-3">
-                  <div className="relative">
-                    <UserAvatar
-                      type="sidebar"
-                      name={f.displayName}
-                      avatarUrl={f.avatarUrl}
-                    />
+              <DialogClose key={f.id} asChild>
+                <Card
+                  onClick={() => handleAddConversation(f.id)}
+                  className="p-3 cursor-pointer transition-smooth hover:shadow-soft glass hover:bg-muted/30 group/friendCard"
+                >
+                  <div className="flex items-center gap-3">
+                    <div className="relative">
+                      <UserAvatar
+                        type="sidebar"
+                        name={f.displayName}
+                        avatarUrl={f.avatarUrl}
+                      />
+                    </div>
+                    <div className="flex-1 min-w-0 flex flex-col">
+                      <h2 className="font-semibold text-sm truncate">
+                        {f.displayName}
+                      </h2>
+                      <span>@{f.username}</span>
+                    </div>
                   </div>
-                  <div className="flex-1 min-w-0 flex flex-col">
-                    <h2 className="font-semibold text-sm truncate">
-                      {f.displayName}
-                    </h2>
-                    <span>@{f.username}</span>
-                  </div>
-                </div>
-              </Card>
+                </Card>
+              </DialogClose>
             ))
           )}
         </div>

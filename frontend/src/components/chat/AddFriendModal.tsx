@@ -35,6 +35,7 @@ const AddFriendModal = () => {
     defaultValues: { username: "", message: "" },
   });
 
+  // eslint-disable-next-line react-hooks/incompatible-library
   const usernameValue = watch("username");
   const handleSearch = handleSubmit(async (data) => {
     const username = data.username.trim();
@@ -73,7 +74,7 @@ const AddFriendModal = () => {
   };
   return (
     <Dialog>
-      <DialogTrigger>
+      <DialogTrigger asChild>
         <div className="flex justify-center items-center size-5 rounded-full hover:bg-sidebar-accent cursor-pointer z-10">
           <UserPlus className="size-4"></UserPlus>
           <span className="sr-only">Kết Bạn</span>
