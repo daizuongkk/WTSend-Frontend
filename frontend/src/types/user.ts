@@ -18,8 +18,10 @@ export interface Friend {
 }
 
 export interface FriendRequest {
-  id: string;
-  username: string;
-  displayName: string;
-  avatarUrl?: string;
+  id: number;
+  to?: User;
+  from?: User;
+  message: string;
+  createdAt: string;
+  updatedAt: string;
 }

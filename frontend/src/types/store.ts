@@ -1,6 +1,6 @@
 import { type Socket } from "socket.io-client";
 import type { Conversation, Message } from "./chat";
-import type { User } from "./user";
+import type { Friend, FriendRequest, User } from "./user";
 export interface AuthState {
   accessToken: string | null;
   user: User | null;
@@ -77,7 +77,15 @@ export interface SocketState {
 }
 
 export interface FriendState {
+  friends: Friend[];
+
   loading: boolean;
+  receivedList: FriendRequest[];
+  sentList: FriendRequest[];
   searchByUsername: (username: string) => Promise<User | null>;
   addFriend: (to: string, message?: string) => Promise<string>;
+  getAllFriendRequests: () => Promise<void>;
+  acceptRequest: (requestId: number) => Promise<void>;
+  declineRequest: (requestId: number) => Promise<void>;
+  getFriends: () => Promise<void>;
 }

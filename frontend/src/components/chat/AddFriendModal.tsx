@@ -1,4 +1,4 @@
-import { useFriendState } from "@/stores/useFriendStore";
+import { useFriendStore } from "@/stores/useFriendStore";
 import type { User } from "@/types/user";
 import { UserPlus } from "lucide-react";
 import { useState } from "react";
@@ -11,8 +11,8 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "../ui/dialog";
-import SearchForm from "../AddFriendModal/SearchForm";
-import SendFriendRequestForm from "../AddFriendModal/SendFriendRequestForm";
+import SearchForm from "../add-friend-modal/SearchForm";
+import SendFriendRequestForm from "../add-friend-modal/SendFriendRequestForm";
 
 export interface IFormValues {
   username: string;
@@ -23,7 +23,7 @@ const AddFriendModal = () => {
   const [isFound, setIsFound] = useState<boolean | null>(null);
   const [searchUser, setSearchUser] = useState<User>();
   const [searchedUsername, setSearchedUsername] = useState("");
-  const { loading, searchByUsername, addFriend } = useFriendState();
+  const { loading, searchByUsername, addFriend } = useFriendStore();
 
   const {
     register,
@@ -86,29 +86,25 @@ const AddFriendModal = () => {
         </DialogHeader>
 
         {!isFound && (
-          <>
-            <SearchForm
-              register={register}
-              errors={errors}
-              usernameValue={usernameValue}
-              loading={loading}
-              isFound={isFound}
-              searchedUsername={searchedUsername}
-              onSubmit={handleSearch}
-              onCancel={handleCancel}
-            />
-          </>
+          <SearchForm
+            register={register}
+            errors={errors}
+            usernameValue={usernameValue}
+            loading={loading}
+            isFound={isFound}
+            searchedUsername={searchedUsername}
+            onSubmit={handleSearch}
+            onCancel={handleCancel}
+          />
         )}
         {isFound && (
-          <>
-            <SendFriendRequestForm
-              register={register}
-              loading={loading}
-              searchedUsername={searchedUsername}
-              onSubmit={handleSend}
-              onBack={() => setIsFound(null)}
-            />
-          </>
+          <SendFriendRequestForm
+            register={register}
+            loading={loading}
+            searchedUsername={searchedUsername}
+            onSubmit={handleSend}
+            onBack={() => setIsFound(null)}
+          />
         )}
       </DialogContent>
     </Dialog>
