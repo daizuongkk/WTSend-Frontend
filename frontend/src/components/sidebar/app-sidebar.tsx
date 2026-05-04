@@ -13,15 +13,15 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from "@/components/ui/sidebar";
-import { Moon, Sun } from "lucide-react";
-import { Switch } from "../ui/switch";
-import CreateNewChat from "../chat/CreateNewChat";
-import NewGroupChatModal from "../chat/NewGroupChatModal";
-import GroupChatList from "../chat/GroupChatList";
-import AddFriendModal from "../chat/AddFriendModal";
-import DirectMessageList from "../chat/DirectMessageList";
-import { useThemeStore } from "@/stores/useThemeStore";
 import { useAuthStore } from "@/stores/useAuthStore";
+import { useThemeStore } from "@/stores/useThemeStore";
+import { Moon, Sun } from "lucide-react";
+import AddFriendModal from "../chat/AddFriendModal";
+import CreateNewChat from "../chat/CreateNewChat";
+import DirectMessageList from "../chat/DirectMessageList";
+import GroupChatList from "../chat/GroupChatList";
+import NewGroupChatModal from "../chat/NewGroupChatModal";
+import { Switch } from "../ui/switch";
 import { NavUser } from "./nav-user";
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {

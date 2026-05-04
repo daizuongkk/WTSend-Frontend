@@ -47,6 +47,7 @@ export interface ChatState {
   activeConversationId: number | null;
   convoLoading: boolean;
   messageLoading: boolean;
+  loading: boolean;
   reset: () => void;
   setActiveConversation: (id: number | null) => void;
   fetchConversations: () => Promise<void>;

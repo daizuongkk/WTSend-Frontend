@@ -18,6 +18,7 @@ export interface SeenUser {
 export interface GroupInfo {
   name: string;
   createdBy: string;
+  creatorId: string;
 }
 
 export interface LastMessage {

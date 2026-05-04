@@ -49,15 +49,27 @@ export const useSocketStore = create<SocketState>((set, get) => ({
       useChatStore.getState().updateConversation(conversation);
     });
     let reconnecting = false;
+    let retryCount = 0;
+    const MAX_RETRY = 5;
+
     socket.on("connect_error", async (err) => {
       console.log(err);
-      if (reconnecting) return;
+
+      if (reconnecting || retryCount >= MAX_RETRY) return;
+
       reconnecting = true;
+
+      const delay = Math.min(1000 * 2 ** retryCount, 10000); // exponential backoff
+      await new Promise((res) => setTimeout(res, delay));
+
+      retryCount++;
 
       try {
         await useAuthStore.getState().refresh();
+
         socket.disconnect();
         set({ socket: null });
+
         get().connectSocket();
       } catch (e) {
         console.error(e);
@@ -65,6 +77,10 @@ export const useSocketStore = create<SocketState>((set, get) => ({
       } finally {
         reconnecting = false;
       }
+    });
+    socket.on("new-group", (conversation) => {
+      useChatStore.getState().addConvo(conversation);
+      socket.emit("join-conversation", conversation.id);
     });
   },
 

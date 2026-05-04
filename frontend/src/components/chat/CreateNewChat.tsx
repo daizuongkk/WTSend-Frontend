@@ -1,9 +1,8 @@
 import { useFriendStore } from "@/stores/useFriendStore";
-import React from "react";
-import { Card } from "../ui/card";
-import { Dialog, DialogTrigger } from "../ui/dialog";
 import { MessageCircle } from "lucide-react";
 import FriendListModal from "../create-new-chat/FriendListModal";
+import { Card } from "../ui/card";
+import { Dialog, DialogTrigger } from "../ui/dialog";
 
 const CreateNewChat = () => {
   const { getFriends } = useFriendStore();

@@ -48,7 +48,7 @@ const GroupChatCard = ({ convo }: { convo: Conversation }) => {
           {lastMessage?.sender.id === user.id
             ? "Bạn"
             : lastMessage?.sender.displayName}
-          {": "}
+          {lastMessage && ": "}
           {lastMessage?.content}
         </p>
       }

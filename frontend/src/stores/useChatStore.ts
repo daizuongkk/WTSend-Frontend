@@ -13,6 +13,7 @@ export const useChatStore = create<ChatState>()(
       activeConversationId: null,
       convoLoading: false,
       messageLoading: false,
+      loading: false,
       setActiveConversation: (id) => set({ activeConversationId: id }),
       reset: () => {
         set({
@@ -188,19 +189,25 @@ export const useChatStore = create<ChatState>()(
       },
 
       addConvo: (convo) => {
+        const user = useAuthStore.getState().user;
         set((state) => {
           const exists = state.conversations.some((c) => c.id === convo.id);
+
           if (exists) get().fetchMessages(convo.id);
           return {
             conversations: exists
               ? state.conversations
               : [convo, ...state.conversations],
-            activeConversationId: convo.id,
+            activeConversationId:
+              convo.type === "GROUP" && convo.groupInfo.creatorId === user?.id
+                ? convo.id
+                : state.activeConversationId,
           };
         });
       },
       createConversation: async (type, name, memberIds) => {
         try {
+          set({ loading: true });
           const conversation = await chatService.createConversation(
             type,
             name,
@@ -215,6 +222,8 @@ export const useChatStore = create<ChatState>()(
             "Lỗi xảy ra khi gọi createConversation trong store",
             error,
           );
+        } finally {
+          set({ loading: false });
         }
       },
     }),
