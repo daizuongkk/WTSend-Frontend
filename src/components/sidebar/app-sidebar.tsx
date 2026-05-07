@@ -37,7 +37,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
               asChild
               className="bg-gradient-primary"
             >
-              <a href="#">
+              <div>
                 <div className="flex w-full items-center px-2 justify-between">
                   <h1 className="text-xl font-bold text-white">WTSend</h1>
                   <div className="flex items-center gap-2">
@@ -50,23 +50,26 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
                     <Moon className="size-4 text-white/80" />
                   </div>
                 </div>
-              </a>
+              </div>
             </SidebarMenuButton>
           </SidebarMenuItem>
         </SidebarMenu>
       </SidebarHeader>
-      <SidebarContent>
+      <SidebarGroup className="sticky top-0 isolate  z-50">
+        <SidebarGroupContent>
+          <CreateNewChat />
+        </SidebarGroupContent>
+      </SidebarGroup>
+      <SidebarContent className="beautiful-scrollbar">
         <SidebarGroup>
-          <SidebarGroupContent>
-            <CreateNewChat></CreateNewChat>
-          </SidebarGroupContent>
-        </SidebarGroup>
+          <div className="flex items-center justify-between">
+            <SidebarGroupLabel className="uppercase">
+              nhóm chat
+            </SidebarGroupLabel>
 
-        <SidebarGroup>
-          <SidebarGroupLabel className="uppercase">nhóm chat</SidebarGroupLabel>
-          <SidebarGroupAction title="Tạo Nhóm" className="cursor-pointer">
             <NewGroupChatModal></NewGroupChatModal>
-          </SidebarGroupAction>
+          </div>
+
           <SidebarGroupContent>
             <GroupChatList></GroupChatList>
           </SidebarGroupContent>

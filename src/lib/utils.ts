@@ -9,25 +9,32 @@ export const formatOnlineTime = (date: Date) => {
   const now = new Date();
   const diffMs = now.getTime() - date.getTime();
 
-  const diffMins = Math.floor(diffMs / (1000 * 60));
-  const diffHours = Math.floor(diffMs / (1000 * 60 * 60));
-  const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
-  const diffMonths = Math.floor(diffDays / 30);
-  const diffYears = Math.floor(diffDays / 365);
+  const minutes = Math.floor(diffMs / (1000 * 60));
+  const hours = Math.floor(diffMs / (1000 * 60 * 60));
+  const days = Math.floor(diffMs / (1000 * 60 * 60 * 24));
 
-  if (diffMins < 60) {
-    return `${diffMins}m`; // 5m, 45m
-  } else if (diffHours < 24) {
-    return `${diffHours}h`; // 3h, 20h
-  } else if (diffDays < 30) {
-    return `${diffDays}d`; // 1d, 12d
-  } else if (diffMonths < 12) {
-    return `${diffMonths}m`; // 1m, 2m, 11m
-  } else {
-    return `${diffYears}y`; // 1y, 2y
+  if (minutes < 1) {
+    return "Vừa xong";
   }
-};
 
+  if (minutes < 60) {
+    return `${minutes} phút`;
+  }
+
+  if (hours < 24) {
+    return `${hours} giờ`;
+  }
+
+  if (days < 7) {
+    return `${days} ngày`;
+  }
+
+  return date.toLocaleDateString("vi-VN", {
+    day: "numeric",
+    month: "numeric",
+    year: date.getFullYear() === now.getFullYear() ? undefined : "numeric",
+  });
+};
 export const formatMessageTime = (date: Date) => {
   const now = new Date();
 
@@ -36,8 +43,9 @@ export const formatMessageTime = (date: Date) => {
     date.getMonth() === now.getMonth() &&
     date.getFullYear() === now.getFullYear();
 
-  const yesterday = new Date();
+  const yesterday = new Date(now);
   yesterday.setDate(now.getDate() - 1);
+
   const isYesterday =
     date.getDate() === yesterday.getDate() &&
     date.getMonth() === yesterday.getMonth() &&
@@ -46,18 +54,82 @@ export const formatMessageTime = (date: Date) => {
   const timeStr = date.toLocaleTimeString("vi-VN", {
     hour: "2-digit",
     minute: "2-digit",
-    hour12: false,
   });
 
   if (isToday) {
-    return timeStr; // ví dụ: "14:35"
-  } else if (isYesterday) {
-    return `Hôm qua ${timeStr}`; // ví dụ: "Hôm qua 23:10"
-  } else if (date.getFullYear() === now.getFullYear()) {
-    return `${date.getDate()}/${date.getMonth() + 1} ${timeStr}`; // ví dụ: "22/9 09:15"
-  } else {
-    return `${date.getDate()}/${
-      date.getMonth() + 1
-    }/${date.getFullYear()} ${timeStr}`; // ví dụ: "15/12/2023 18:40"
+    return timeStr;
   }
+
+  if (isYesterday) {
+    return `Hôm qua lúc ${timeStr}`;
+  }
+
+  const diffDays = Math.floor(
+    (now.getTime() - date.getTime()) / (1000 * 60 * 60 * 24),
+  );
+
+  if (diffDays < 7) {
+    const weekday = date.toLocaleDateString("vi-VN", {
+      weekday: "long",
+    });
+
+    return `${weekday} lúc ${timeStr}`;
+  }
+
+  if (date.getFullYear() === now.getFullYear()) {
+    return `${date.getDate()} Tháng ${date.getMonth() + 1} lúc ${timeStr}`;
+  }
+
+  return `${date.getDate()} Tháng ${
+    date.getMonth() + 1
+  }, ${date.getFullYear()} lúc ${timeStr}`;
+};
+export const formatSeenTime = (date: Date) => {
+  const now = new Date();
+  const diffMs = now.getTime() - date.getTime();
+
+  const minutes = Math.floor(diffMs / (1000 * 60));
+  const hours = Math.floor(diffMs / (1000 * 60 * 60));
+  const days = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+
+  if (minutes < 1) {
+    return "đã xem vừa xong";
+  }
+
+  if (minutes < 60) {
+    return `đã xem ${minutes} phút trước`;
+  }
+
+  if (hours < 24) {
+    return `đã xem ${hours} giờ trước`;
+  }
+
+  const isYesterday = days === 1;
+
+  const timeStr = date.toLocaleTimeString("vi-VN", {
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+
+  if (isYesterday) {
+    return `đã xem hôm qua lúc ${timeStr}`;
+  }
+
+  if (days < 7) {
+    const weekday = date.toLocaleDateString("vi-VN", {
+      weekday: "long",
+    });
+
+    return `đã xem ${weekday} lúc ${timeStr}`;
+  }
+
+  if (date.getFullYear() === now.getFullYear()) {
+    return `đã xem ${date.getDate()} Tháng ${
+      date.getMonth() + 1
+    } lúc ${timeStr}`;
+  }
+
+  return `đã xem ${date.getDate()} Tháng ${
+    date.getMonth() + 1
+  }, ${date.getFullYear()} lúc ${timeStr}`;
 };

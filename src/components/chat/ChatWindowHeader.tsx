@@ -45,6 +45,7 @@ const ChatWindowHeader = ({ chat }: { chat?: Conversation }) => {
                 <UserAvatar
                   type="sidebar"
                   name={otherUser?.displayName || "AloneDog"}
+                  avatarUrl={otherUser?.avatarUrl || undefined}
                 />
                 <StatusBadge
                   status={

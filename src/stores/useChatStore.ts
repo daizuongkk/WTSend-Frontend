@@ -28,6 +28,7 @@ export const useChatStore = create<ChatState>()(
       fetchConversations: async () => {
         try {
           set({ convoLoading: true });
+          await new Promise((r) => setTimeout(r, 300));
           const conversations = await chatService.fetchConversations();
           set({ conversations, convoLoading: false });
         } catch (err) {
@@ -49,7 +50,7 @@ export const useChatStore = create<ChatState>()(
         if (nextCursor === null) return;
 
         set({ messageLoading: true });
-        await new Promise((r) => setTimeout(r, 300));
+        await new Promise((r) => setTimeout(r, 500));
         try {
           const { messages: fetched, cursor } = await chatService.fetchMessages(
             convoId,

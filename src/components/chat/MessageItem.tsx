@@ -1,9 +1,9 @@
-import { cn, formatMessageTime } from "@/lib/utils";
+import { cn, formatMessageTime, formatSeenTime } from "@/lib/utils";
 import type { Conversation, Message, Participant } from "@/types/chat";
 import { useMemo } from "react";
 import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
 import { Card } from "../ui/card";
-import { Tooltip } from "../ui/tooltip";
+import { Tooltip, TooltipContent, TooltipTrigger } from "../ui/tooltip";
 import UserAvatar from "./UserAvatar";
 
 interface MessageItemProps {
@@ -20,18 +20,23 @@ const MessageItem = ({
   selectedConvo,
 }: MessageItemProps) => {
   const prev = index + 1 < messages.length ? messages[index + 1] : undefined;
-  const isGroupBreak =
+  const isShowTime =
     index === 0 ||
-    message.sender.id !== prev?.sender.id ||
     new Date(message.createdAt).getTime() -
       new Date(prev?.createdAt || 0).getTime() >
-      30 * 60 * 60 * 1000;
-  const senderInfo = selectedConvo.participants.find(
-    (p: Participant) => p.userId === message.sender.id,
+      3000000; // 5 phút
+
+  const isGroupBreak = isShowTime || message.sender.id !== prev?.sender.id;
+
+  const senderInfo = useMemo(
+    () =>
+      selectedConvo.participants.find(
+        (p: Participant) => p.userId === message.sender.id,
+      ),
+    [selectedConvo.participants, message.sender.id],
   );
 
   const viewers = useMemo(() => {
-    // Chỉ tính toán trạng thái "đã xem" cho tin nhắn của chính mình gửi đi
     if (!message.isOwn) return [];
 
     return selectedConvo.participants.filter(
@@ -102,37 +107,45 @@ const MessageItem = ({
               {formatMessageTime(new Date(message.createdAt))}
             </span>
           </div>
-          {message.isOwn && viewers.length > 0 && (
-            <div className="flex -space-x-1 mt-1 justify-end">
-              {viewers.map((viewer) => (
-                <Tooltip
-                  key={viewer.userId}
-                  // content={`Đã xem bởi ${viewer.displayName}`}
-                >
-                  <Avatar className="size-4 border border-background">
-                    <AvatarImage src={viewer.avatarUrl ?? undefined} />
-                    <AvatarFallback className="text-[8px]">
-                      {viewer.displayName.charAt(0)}
-                    </AvatarFallback>
-                  </Avatar>
-                </Tooltip>
-              ))}
-              {/* {selectedConvo.type === "DIRECT" && (
-                <span className="text-[10px] text-muted-foreground ml-1">
-                  Đã xem
-                </span>
-              )} */}
-              {message.isOwn && viewers.length === 0 && (
+          {message.isOwn &&
+            (viewers.length > 0 ? (
+              <div className="flex -space-x-1 mt-1 justify-end">
+                {viewers.map((viewer) => (
+                  <Tooltip key={viewer.userId}>
+                    <TooltipTrigger asChild>
+                      <div className="cursor-pointer">
+                        <Avatar className="size-4 border border-background">
+                          <AvatarImage src={viewer.avatarUrl ?? undefined} />
+                          <AvatarFallback className="text-[8px]">
+                            {viewer.displayName.charAt(0)}
+                          </AvatarFallback>
+                        </Avatar>
+                      </div>
+                    </TooltipTrigger>
+                    <TooltipContent
+                      side="left"
+                      className="bg-foreground opacity-50 border-none"
+                    >
+                      <p>
+                        {viewer.displayName +
+                          " " +
+                          formatSeenTime(new Date(viewer.lastReadAt ?? 0))}
+                      </p>
+                    </TooltipContent>
+                  </Tooltip>
+                ))}
+              </div>
+            ) : (
+              message.id === selectedConvo.lastMessage?.id && (
                 <span className="text-[10px] text-muted-foreground mt-1">
                   Đã gửi
                 </span>
-              )}
-            </div>
-          )}
+              )
+            ))}
         </div>
       </div>
       {/* time */}
-      {isGroupBreak && (
+      {isShowTime && (
         <span className="flex justify-center text-xs text-muted-foreground px-1 pt-2">
           {formatMessageTime(new Date(message.createdAt))}
         </span>

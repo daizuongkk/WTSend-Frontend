@@ -26,6 +26,7 @@ export interface AuthState {
   initAuth: () => Promise<void>;
 
   setAccessToken: (accessToken: string) => void;
+  setUser: (user: User) => void;
 }
 
 export interface ThemeState {
@@ -95,4 +96,8 @@ export interface FriendState {
   acceptRequest: (requestId: number) => Promise<void>;
   declineRequest: (requestId: number) => Promise<void>;
   getFriends: () => Promise<void>;
+}
+
+export interface UserState {
+  updateAvatarUrl: (formData: FormData) => Promise<void>;
 }
