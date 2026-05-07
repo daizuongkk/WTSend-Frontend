@@ -22,10 +22,12 @@ import type { User } from "@/types/user";
 import SignOut from "../auth/logout";
 import FriendRequestDialog from "../friend-request/FriendRequestDialog";
 import { useState } from "react";
+import ProfileDialog from "../profile/ProfileDialog";
 
 export function NavUser({ user }: { user: User }) {
   const { isMobile } = useSidebar();
   const [friendRequestOpen, setFriendRequestOpen] = useState(false);
+  const [profileOpen, setProfileOpen] = useState(false);
   return (
     <>
       <SidebarMenu>
@@ -75,7 +77,7 @@ export function NavUser({ user }: { user: User }) {
               </DropdownMenuLabel>
 
               <DropdownMenuGroup>
-                <DropdownMenuItem>
+                <DropdownMenuItem onClick={() => setProfileOpen(true)}>
                   <UserIcon className="text-muted-foreground dark:group-focus:text-accent-foreground!" />
                   Tài Khoản
                 </DropdownMenuItem>
@@ -100,6 +102,7 @@ export function NavUser({ user }: { user: User }) {
         open={friendRequestOpen}
         setOpen={setFriendRequestOpen}
       ></FriendRequestDialog>
+      <ProfileDialog open={profileOpen} setOpen={setProfileOpen} />
     </>
   );
 }
