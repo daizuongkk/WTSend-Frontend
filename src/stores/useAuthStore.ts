@@ -49,13 +49,13 @@ export const useAuthStore = create<AuthState>()(
         }
       },
 
-      signIn: async (username, password) => {
+      signIn: async (email, password) => {
         try {
           get().clearState();
           set({ loading: true });
 
           const { accessToken, displayName } = await authService.signIn(
-            username,
+            email,
             password,
           );
           get().setAccessToken(accessToken);

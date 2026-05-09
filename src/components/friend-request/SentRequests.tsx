@@ -13,7 +13,10 @@ const SentRequests = () => {
     );
   }
   return (
-    <div className="space-y-3 mt-4">
+    <div
+      className="space-y-3 mt-4   max-h-[80vh]
+        overflow-y-auto"
+    >
       {sentList.map((req) => (
         <FriendRequestItem
           key={req.id}

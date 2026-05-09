@@ -17,8 +17,8 @@ import {
 } from "../ui/field";
 
 const signInSchema = z.object({
-  username: z.string().min(1, "Please enter your username"),
-  password: z.string().min(1, "Please enter your password"),
+  email: z.email("Email không hợp lệ"),
+  password: z.string().min(1, "Vui lòng nhập mật khẩu của bạn"),
 });
 
 type signInFormValues = z.infer<typeof signInSchema>;
@@ -39,8 +39,8 @@ export function LoginForm({
   });
 
   const onSubmit = async (data: signInFormValues) => {
-    const { username, password } = data;
-    await signIn(username, password);
+    const { email, password } = data;
+    await signIn(email, password);
     navigate("/", { replace: true });
   };
 
@@ -72,7 +72,7 @@ export function LoginForm({
               autoComplete="username"
               className="pr-20 h-9 bg-white border-border/50 focus:border-primary/50 transition-smooth resize-none"
               isLoading={isSubmitting}
-              {...register("username")}
+              {...register("email")}
             />
           </Field>
           <Field>

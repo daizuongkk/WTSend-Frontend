@@ -11,4 +11,21 @@ export const userService = {
     }
     return res.data;
   },
+
+  updateProfile: async (
+    username: string,
+    displayName: string,
+    email: string,
+    phone: string,
+    bio: string,
+  ) => {
+    const res = await api.put("users", {
+      username,
+      displayName,
+      email,
+      phone,
+      bio,
+    });
+    return res.data;
+  },
 };

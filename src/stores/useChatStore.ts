@@ -206,7 +206,7 @@ export const useChatStore = create<ChatState>()(
               ? state.conversations
               : [convo, ...state.conversations],
             activeConversationId:
-              convo.type === "GROUP" && convo.groupInfo.creatorId === user?.id
+              convo.groupInfo?.creatorId === user?.id || convo.type === "DIRECT"
                 ? convo.id
                 : state.activeConversationId,
           };

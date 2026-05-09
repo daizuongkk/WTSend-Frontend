@@ -19,26 +19,26 @@ import { AnimatedFieldError } from "../ui/animated-field-errors";
 
 const signUpSchema = z
   .object({
-    firstName: z.string().min(1, "Please enter first name"),
-    lastName: z.string().min(1, "Please enter lastname"),
-    email: z.email("Invalid email address"),
+    firstName: z.string().min(1, "Vui lòng nhập tên"),
+    lastName: z.string().min(1, "Vui lòng nhập họ"),
+    email: z.email("Địa chỉ email không hợp lệ"),
     username: z
       .string()
-      .min(8, "Username must contains at least 8 characters")
-      .max(20, "Username must have a maximum of 32 characters")
-      .regex(/^[a-zA-Z0-9_]+$/, "Username contains invalid characters"),
+      .min(8, "Tên người dùng phải chứa ít nhất 8 ký tự")
+      .max(20, "Tên người dùng phải có tối đa 32 ký tự")
+      .regex(/^[a-zA-Z0-9_]+$/, "Tên người dùng chứa ký tự không hợp lệ"),
     password: z
       .string()
-      .min(8, "Password must contain at least 8 characters")
+      .min(8, "Mật khẩu phải chứa ít nhất 8 ký tự")
       .regex(
         /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/,
-        "Password must contain uppercase, lowercase, number and special character",
+        "Mật khẩu phải có chữ hoa, chữ thường, số và ký tự đặc biệt",
       ),
 
     confirmPassword: z.string(),
   })
   .refine((data) => data.password === data.confirmPassword, {
-    message: "Passwords do not match",
+    message: "Mật khẩu không khớp",
     path: ["confirmPassword"],
   });
 
@@ -66,7 +66,9 @@ export function SignupForm({
     try {
       await signUp(username, password, email, firstName, lastName);
       navigate("/signin");
-    } catch (e) {}
+    } catch (e) {
+      console.error(e);
+    }
   };
   return (
     <div className={cn("flex flex-col gap-6", className)} {...props}>

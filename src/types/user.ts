@@ -6,6 +6,7 @@ export interface User {
   avatarUrl?: string;
   bio?: string;
   phone?: string;
+  birthday?: string;
   createdAt?: string;
   updatedAt?: string;
 }

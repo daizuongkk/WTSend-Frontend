@@ -1,11 +1,15 @@
+import { useAuthStore } from "@/stores/useAuthStore";
+import { useAvatarStore } from "@/stores/useAvatarStore";
 import { useUserStore } from "@/stores/useUserStore";
+import { Camera } from "lucide-react";
 import React, { useRef } from "react";
 import { Button } from "../ui/button";
-import { Camera } from "lucide-react";
 
 const AvatarUploader = () => {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { updateAvatarUrl } = useUserStore();
+  const { setUser, user } = useAuthStore();
+  const { setPreviewUrl } = useAvatarStore();
   const handleClick = () => {
     fileInputRef.current?.click();
   };
@@ -14,13 +18,18 @@ const AvatarUploader = () => {
     const file = e.target.files?.[0];
 
     if (!file) return;
+    if (!user) return;
 
-    const formData = new FormData();
+    const objectUrl = URL.createObjectURL(file);
 
-    formData.append("img", file);
+    setPreviewUrl(objectUrl);
+    // const formData = new FormData();
 
-    await updateAvatarUrl(formData);
+    // formData.append("img", file);
+
+    // await updateAvatarUrl(formData);
   };
+
   return (
     <>
       <Button

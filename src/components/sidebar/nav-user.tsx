@@ -19,15 +19,16 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar";
 import type { User } from "@/types/user";
+import { useState } from "react";
 import SignOut from "../auth/logout";
 import FriendRequestDialog from "../friend-request/FriendRequestDialog";
-import { useState } from "react";
 import ProfileDialog from "../profile/ProfileDialog";
 
 export function NavUser({ user }: { user: User }) {
   const { isMobile } = useSidebar();
   const [friendRequestOpen, setFriendRequestOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
+
   return (
     <>
       <SidebarMenu>
@@ -77,11 +78,17 @@ export function NavUser({ user }: { user: User }) {
               </DropdownMenuLabel>
 
               <DropdownMenuGroup>
-                <DropdownMenuItem onClick={() => setProfileOpen(true)}>
+                <DropdownMenuItem
+                  onClick={() => setProfileOpen(true)}
+                  className="hover:bg-primary-foreground hover:text-accent-foreground dark:hover:bg-input/50 dark:text-foreground"
+                >
                   <UserIcon className="text-muted-foreground dark:group-focus:text-accent-foreground!" />
                   Tài Khoản
                 </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => setFriendRequestOpen(true)}>
+                <DropdownMenuItem
+                  onClick={() => setFriendRequestOpen(true)}
+                  className="hover:bg-primary-foreground hover:text-accent-foreground dark:hover:bg-input/50 dark:text-foreground"
+                >
                   <Bell className="text-muted-foreground dark:group-focus:text-accent-foreground!" />
                   Thông Báo
                 </DropdownMenuItem>

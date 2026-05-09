@@ -6,29 +6,33 @@ import { Dialog, DialogTrigger } from "../ui/dialog";
 
 const CreateNewChat = () => {
   const { getFriends } = useFriendStore();
+
   const handleGetFriends = async () => {
     await getFriends();
   };
+
   return (
     <div className="flex gap-2">
-      <Card
-        className="flex-1 p-3 glass hover:shadow-soft transition-smooth cursor-pointer group/card"
-        onClick={handleGetFriends}
-      >
-        <Dialog>
-          <DialogTrigger>
+      <Dialog>
+        <DialogTrigger asChild>
+          <Card
+            className="flex-1 p-3 glass hover:shadow-soft transition-smooth cursor-pointer group/card active:scale-[0.98] transition-transform"
+            onClick={handleGetFriends}
+          >
             <div className="flex items-center gap-4">
               <div className="size-8 bg-gradient-chat rounded-full flex items-center justify-center group-hover/card:scale-110 transition-bounce">
-                <MessageCircle className="size-4 text-white"></MessageCircle>
+                <MessageCircle className="size-4 text-white" />
               </div>
+
               <span className="text-sm font-medium capitalize">
                 gửi tin nhắn mới
               </span>
             </div>
-          </DialogTrigger>
-          <FriendListModal />
-        </Dialog>
-      </Card>
+          </Card>
+        </DialogTrigger>
+
+        <FriendListModal />
+      </Dialog>
     </div>
   );
 };

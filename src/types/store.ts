@@ -15,7 +15,7 @@ export interface AuthState {
     lastName: string,
   ) => Promise<void>;
 
-  signIn: (username: string, password: string) => Promise<void>;
+  signIn: (email: string, password: string) => Promise<void>;
 
   signOut: () => Promise<void>;
 
@@ -101,4 +101,16 @@ export interface FriendState {
 
 export interface UserState {
   updateAvatarUrl: (formData: FormData) => Promise<void>;
+  updateProfile: (
+    username: string,
+    displayName: string,
+    email: string,
+    phone: string,
+    bio: string,
+  ) => Promise<void>;
+}
+
+export interface AvatarState {
+  previewUrl: string | null;
+  setPreviewUrl: (url: string | null) => void;
 }

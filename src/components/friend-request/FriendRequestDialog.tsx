@@ -1,7 +1,10 @@
 import { useFriendStore } from "@/stores/useFriendStore";
 import { useEffect, useState, type Dispatch, type SetStateAction } from "react";
+
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "../ui/dialog";
+
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "../ui/tabs";
+
 import SentRequests from "./SentRequests";
 import ReceivedRequests from "./ReceivedRequests";
 
@@ -9,10 +12,15 @@ interface FriendRequestDialogProps {
   open: boolean;
   setOpen: Dispatch<SetStateAction<boolean>>;
 }
+
 const FriendRequestDialog = ({ open, setOpen }: FriendRequestDialogProps) => {
   const [tab, setTab] = useState("received");
+
   const { getAllFriendRequests } = useFriendStore();
+
   useEffect(() => {
+    if (!open) return;
+
     const loadRequest = async () => {
       try {
         await getAllFriendRequests();
@@ -20,27 +28,34 @@ const FriendRequestDialog = ({ open, setOpen }: FriendRequestDialogProps) => {
         console.error("Lỗi xảy ra khi load request", error);
       }
     };
+
     loadRequest();
-  }, []);
+  }, [open, getAllFriendRequests]);
+
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogContent className="sm:max-w-lg">
-        <DialogHeader>
+      <DialogContent className="sm:max-w-lg min-h-200 max-h-[80vh] p-0 flex flex-col overflow-hidden">
+        <DialogHeader className="px-6 pt-6 shrink-0">
           <DialogTitle>Lời mời kết bạn</DialogTitle>
         </DialogHeader>
-        <Tabs value={tab} onValueChange={setTab} className="w-full">
-          <TabsList className="grid w-full grid-cols-2">
-            <TabsTrigger value="received">Đã nhận</TabsTrigger>
-            <TabsTrigger value="sent">Đã gửi</TabsTrigger>
-          </TabsList>
 
-          <TabsContent value="received">
-            <ReceivedRequests />
-          </TabsContent>
+        <Tabs value={tab} onValueChange={setTab} className="flex flex-col">
+          <div className="px-6 pt-4 shrink-0">
+            <TabsList className="grid w-full grid-cols-2">
+              <TabsTrigger value="received">Đã nhận</TabsTrigger>
+              <TabsTrigger value="sent">Đã gửi</TabsTrigger>
+            </TabsList>
+          </div>
 
-          <TabsContent value="sent">
-            <SentRequests />
-          </TabsContent>
+          <div className="px-6 py-4 overflow-y-auto">
+            <TabsContent value="received" className="mt-0">
+              <ReceivedRequests />
+            </TabsContent>
+
+            <TabsContent value="sent" className="mt-0">
+              <SentRequests />
+            </TabsContent>
+          </div>
         </Tabs>
       </DialogContent>
     </Dialog>
