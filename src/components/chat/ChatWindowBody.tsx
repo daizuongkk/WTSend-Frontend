@@ -12,7 +12,10 @@ const ChatWindowBody = () => {
     fetchMessages,
     messageLoading,
   } = useChatStore();
-  const messages = allMessages[activeConversationId!]?.items ?? [];
+
+  const messages = useMemo(() => {
+    return allMessages[activeConversationId!]?.items ?? [];
+  }, [allMessages, activeConversationId]);
 
   const reversedMessages = useMemo(() => {
     return [...messages].reverse();

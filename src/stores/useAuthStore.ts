@@ -113,6 +113,7 @@ export const useAuthStore = create<AuthState>()(
           } else if (!user) {
             await get().fetchMe();
           }
+          await new Promise((r) => setTimeout(r, 1000));
         } catch (error) {
           console.error(error);
           get().clearState();

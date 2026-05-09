@@ -23,10 +23,16 @@ import GroupChatList from "../chat/GroupChatList";
 import NewGroupChatModal from "../chat/NewGroupChatModal";
 import { Switch } from "../ui/switch";
 import { NavUser } from "./nav-user";
+import { useChatStore } from "@/stores/useChatStore";
+import ConversationSkeleton from "../chat/ConversationSkeleton";
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   const { isDark, toggleTheme } = useThemeStore();
   const { user } = useAuthStore();
+  const { convoLoading: loading } = useChatStore();
+  if (loading) {
+    return <ConversationSkeleton />;
+  }
   return (
     <Sidebar variant="inset" {...props}>
       <SidebarHeader>

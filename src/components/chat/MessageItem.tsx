@@ -21,10 +21,9 @@ const MessageItem = ({
 }: MessageItemProps) => {
   const prev = index + 1 < messages.length ? messages[index + 1] : undefined;
   const isShowTime =
-    index === 0 ||
     new Date(message.createdAt).getTime() -
       new Date(prev?.createdAt || 0).getTime() >
-      3000000; // 5 phút
+    3600000;
 
   const isGroupBreak = isShowTime || message.sender.id !== prev?.sender.id;
 
@@ -54,8 +53,9 @@ const MessageItem = ({
     <>
       <div
         className={cn(
-          "flex gap-2 message-bounce mt-1",
+          "flex gap-2  mt-1",
           message.isOwn ? "justify-end" : "justify-start",
+          message.id === selectedConvo.lastMessage?.id && "message-bounce",
         )}
       >
         {/* avatar */}
@@ -74,7 +74,7 @@ const MessageItem = ({
         {/* tin nhắn */}
         <div
           className={cn(
-            "max-w-xs lg:max-w-lg space-y-1 flex flex-col",
+            "flex flex-col space-y-1 w-full max-w-[50%]",
             message.isOwn ? "items-end" : "items-start",
           )}
         >
@@ -91,13 +91,23 @@ const MessageItem = ({
           >
             <Card
               className={cn(
-                "p-3",
+                " inline-block p-3 rounded-2xl shadow-md border overflow-hidden",
                 message.isOwn
-                  ? "chat-bubble-sent border-0"
-                  : "chat-bubble-received",
+                  ? "bg-primary/20 border-primary/20"
+                  : "bg-background/40 border-border/50",
               )}
             >
-              <p className="text-sm leading-relaxed wrap-break-word">
+              <p
+                className="
+      text-sm
+      leading-relaxed
+      text-foreground
+
+      whitespace-pre-wrap
+      wrap-break-word
+      break-all
+    "
+              >
                 {message.content}
               </p>
             </Card>
@@ -109,7 +119,7 @@ const MessageItem = ({
           </div>
           {message.isOwn &&
             (viewers.length > 0 ? (
-              <div className="flex -space-x-1 mt-1 justify-end">
+              <div className="flex -space-x-1 mt-0.5 justify-end mr-1.5">
                 {viewers.map((viewer) => (
                   <Tooltip key={viewer.userId}>
                     <TooltipTrigger asChild>
@@ -137,8 +147,8 @@ const MessageItem = ({
               </div>
             ) : (
               message.id === selectedConvo.lastMessage?.id && (
-                <span className="text-[10px] text-muted-foreground mt-1">
-                  Đã gửi
+                <span className="text-[10px] text-muted-foreground mt-0.5 pr-1.5">
+                  Đã gửi✔️
                 </span>
               )
             ))}

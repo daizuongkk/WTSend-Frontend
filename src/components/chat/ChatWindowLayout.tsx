@@ -5,12 +5,13 @@ import ChatWelcomeScreen from "./ChatWelcomeScreen";
 import ChatWindowBody from "./ChatWindowBody";
 import ChatWindowHeader from "./ChatWindowHeader";
 import MessageInput from "./MessageInput";
+import ChatWindowSkeleton from "./ChatWindowSkeletion";
 
 const ChatWindowLayout = () => {
   const {
     activeConversationId,
     conversations,
-    messageLoading: loading,
+    initialLoading: loading,
     markAsSeen,
   } = useChatStore();
 
@@ -31,7 +32,7 @@ const ChatWindowLayout = () => {
   }, [markAsSeen, selectedConvo]);
 
   if (!selectedConvo) return <ChatWelcomeScreen />;
-  // if (loading) return <ChatWindowSkeletion />;
+  if (loading) return <ChatWindowSkeleton selectedConvo={selectedConvo} />;
   return (
     <SidebarInset className="flex flex-col h-full flex-1 overflow-hidden rounded-sm shadow-md">
       <ChatWindowHeader chat={selectedConvo} />

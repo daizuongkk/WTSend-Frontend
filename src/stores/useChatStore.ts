@@ -12,6 +12,7 @@ export const useChatStore = create<ChatState>()(
       messages: {},
       activeConversationId: null,
       convoLoading: false,
+      initialLoading: false,
       messageLoading: false,
       loading: false,
       setActiveConversation: (id) => set({ activeConversationId: id }),
@@ -28,7 +29,7 @@ export const useChatStore = create<ChatState>()(
       fetchConversations: async () => {
         try {
           set({ convoLoading: true });
-          await new Promise((r) => setTimeout(r, 300));
+          await new Promise((r) => setTimeout(r, 500));
           const conversations = await chatService.fetchConversations();
           set({ conversations, convoLoading: false });
         } catch (err) {
@@ -49,7 +50,13 @@ export const useChatStore = create<ChatState>()(
 
         if (nextCursor === null) return;
 
-        set({ messageLoading: true });
+        const isFirstLoad = !current || current.items.length === 0;
+
+        if (isFirstLoad) {
+          set({ initialLoading: true });
+        } else {
+          set({ messageLoading: true });
+        }
         await new Promise((r) => setTimeout(r, 500));
         try {
           const { messages: fetched, cursor } = await chatService.fetchMessages(
@@ -79,7 +86,7 @@ export const useChatStore = create<ChatState>()(
         } catch (error) {
           console.error("Có lỗi xảy ra kkhi fetchMessages", error);
         } finally {
-          set({ messageLoading: false });
+          set({ messageLoading: false, initialLoading: false });
         }
       },
 
@@ -120,7 +127,6 @@ export const useChatStore = create<ChatState>()(
           const { user } = useAuthStore.getState();
           const { fetchMessages } = get();
           message.isOwn = message.sender.id === user?.id;
-
           const convoId = message.conversationId;
 
           let prevItems = get().messages[convoId]?.items ?? [];
