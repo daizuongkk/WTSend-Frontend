@@ -1,19 +1,22 @@
-import { Heart } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import {
   Card,
+  CardContent,
+  CardDescription,
   CardHeader,
   CardTitle,
-  CardDescription,
-  CardContent,
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Button } from "@/components/ui/button";
+import { useAvatarStore } from "@/stores/useAvatarStore";
+import { useUserStore } from "@/stores/useUserStore";
 import type { User } from "@/types/user";
-import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { Heart } from "lucide-react";
 import { useForm } from "react-hook-form";
+import { toast } from "sonner";
+import { z } from "zod";
 
 const personalInfoSchema = z.object({
   displayName: z.string().min(1, "Tên hiển thị không được để trống"),
@@ -21,13 +24,13 @@ const personalInfoSchema = z.object({
     .string()
     .min(8, "Tên người dùng tối thiểu 8 ký tự")
     .max(20, "Tên người dùng tối đa 20 ký tự")
-    .regex(/^[a-zA-Z0-9_]+$/, "Tên người dùng chứa ký tự không hợp lệ"),
-  email: z.string().email("Email không hợp lệ"),
+    .regex(/^\w+$/, "Tên người dùng chứa ký tự không hợp lệ"),
+  email: z.email("Email không hợp lệ"),
   phone: z.string().optional(),
   // Thêm validation cho ngày sinh
   birthday: z
     .string()
-    .refine((date) => !date || !isNaN(Date.parse(date)), {
+    .refine((date) => !date || !Number.isNaN(Date.parse(date)), {
       message: "Ngày sinh không hợp lệ",
     })
     .optional(),
@@ -58,6 +61,8 @@ type Props = {
 };
 
 const PersonalInfoForm = ({ userInfo }: Props) => {
+  const { updateProfile, updateAvatarUrl } = useUserStore();
+  const { formAvatar } = useAvatarStore();
   const {
     register,
     handleSubmit,
@@ -77,12 +82,19 @@ const PersonalInfoForm = ({ userInfo }: Props) => {
 
   if (!userInfo) return null;
 
-  const onSubmit = async (data: PersonalInfoValues) => {
+  const onSubmit = (data: PersonalInfoValues) => {
     try {
       console.log("Dữ liệu cập nhật:", data);
-      // await updateProfile(data);
+      updateProfile(data);
+
+      if (formAvatar) updateAvatarUrl(formAvatar);
+
+      toast.success("Cập nhật thông tin thành công");
     } catch (error) {
       console.error("Lỗi khi cập nhật:", error);
+      toast.error(
+        "Có lỗi xảy ra khi cập nhật thông tin người dùng! Vui lòng thử lại sau.",
+      );
     }
   };
 
@@ -109,7 +121,7 @@ const PersonalInfoForm = ({ userInfo }: Props) => {
                   type={type ?? "text"}
                   className={`glass-light border-border/30 block w-full ${
                     errors[key] ? "border-destructive/50" : ""
-                  } [color-scheme:dark]`} // color-scheme:dark giúp icon lịch hiển thị đẹp trên nền tối
+                  } scheme-dark`} // color-scheme:dark giúp icon lịch hiển thị đẹp trên nền tối
                   {...register(key)}
                 />
                 {errors[key] && (
@@ -135,14 +147,16 @@ const PersonalInfoForm = ({ userInfo }: Props) => {
               <p className="text-xs text-destructive">{errors.bio?.message}</p>
             )}
           </div>
-
-          <Button
-            type="submit"
-            disabled={isSubmitting}
-            className="w-full md:w-auto bg-gradient-primary hover:opacity-90 transition-all active:scale-95 duration-100"
-          >
-            {isSubmitting ? "Đang lưu..." : "Lưu thay đổi"}
-          </Button>
+          <div className="flex flex-col ">
+            {" "}
+            <Button
+              type="submit"
+              disabled={isSubmitting}
+              className=" w-full md:w-auto bg-gradient-primary hover:opacity-90 transition-all active:scale-95 duration-100"
+            >
+              {isSubmitting ? "Đang lưu..." : "Lưu thay đổi"}
+            </Button>
+          </div>
         </form>
       </CardContent>
     </Card>

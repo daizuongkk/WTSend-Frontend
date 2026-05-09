@@ -9,7 +9,7 @@ const AvatarUploader = () => {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { updateAvatarUrl } = useUserStore();
   const { setUser, user } = useAuthStore();
-  const { setPreviewUrl } = useAvatarStore();
+  const { setPreviewUrl, setFormAvatar } = useAvatarStore();
   const handleClick = () => {
     fileInputRef.current?.click();
   };
@@ -23,9 +23,10 @@ const AvatarUploader = () => {
     const objectUrl = URL.createObjectURL(file);
 
     setPreviewUrl(objectUrl);
-    // const formData = new FormData();
+    const formData = new FormData();
 
-    // formData.append("img", file);
+    formData.append("img", file);
+    setFormAvatar(formData);
 
     // await updateAvatarUrl(formData);
   };

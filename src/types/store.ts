@@ -99,18 +99,29 @@ export interface FriendState {
   getFriends: () => Promise<void>;
 }
 
+export interface UpdateUserParams {
+  username: string;
+  displayName: string;
+  email: string;
+  phone: string | null;
+  birthday: string | null;
+  bio: string | null;
+}
 export interface UserState {
   updateAvatarUrl: (formData: FormData) => Promise<void>;
-  updateProfile: (
-    username: string,
-    displayName: string,
-    email: string,
-    phone: string,
-    bio: string,
-  ) => Promise<void>;
+  updateProfile: ({
+    username,
+    displayName,
+    email,
+    phone,
+    birthday,
+    bio,
+  }: UpdateUserParams) => Promise<void>;
 }
 
 export interface AvatarState {
   previewUrl: string | null;
+  formAvatar: FormData | null;
   setPreviewUrl: (url: string | null) => void;
+  setFormAvatar: (avt: FormData | null) => void;
 }

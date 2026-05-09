@@ -46,7 +46,10 @@ const ProfileDialog = ({ open, setOpen }: ProfileDialogProps) => {
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogContent className="overflow-y-auto max-h-500 p-0 bg-transparent border-0 shadow-2xl">
+      <DialogContent
+        className="overflow-y-auto max-h-500 p-0 bg-transparent border-0 shadow-2xl"
+        aria-describedby={undefined}
+      >
         <div className="bg-gradient-glass">
           <div className="max-w-4xl mx-auto p-4">
             <DialogHeader className="mb-6">
@@ -80,10 +83,7 @@ const ProfileDialog = ({ open, setOpen }: ProfileDialogProps) => {
               </div>
 
               {/* Fixed height container with overflow hidden */}
-              <div
-                className="relative overflow-hidden rounded-b-lg"
-                style={{ minHeight: "480px" }}
-              >
+              <div className="relative overflow-hidden rounded-b-lg min-h-145 ">
                 <div
                   key={activeTab}
                   style={{
@@ -91,7 +91,7 @@ const ProfileDialog = ({ open, setOpen }: ProfileDialogProps) => {
                       ? `slideIn${direction > 0 ? "Right" : "Left"} 0.3s ease forwards`
                       : undefined,
                   }}
-                  className="absolute inset-0 overflow-y-auto p-1"
+                  className="absolute inset-0 overflow-y-auto p-1 min-h-150"
                 >
                   {activeTab === "personal" && (
                     <PersonalInfoForm userInfo={user} />

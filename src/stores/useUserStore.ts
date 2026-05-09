@@ -22,21 +22,23 @@ export const useUserStore = create<UserState>(() => ({
     }
   },
 
-  updateProfile: async (
-    username: string,
-    displayName: string,
-    email: string,
-    phone: string,
-    bio: string,
-  ) => {
+  updateProfile: async ({
+    username,
+    displayName,
+    email,
+    phone,
+    birthday,
+    bio,
+  }) => {
     try {
       const { user, setUser } = useAuthStore.getState();
       const updatedUser = await userService.updateProfile(
         username,
         displayName,
         email,
-        phone,
-        bio,
+        phone ?? "",
+        birthday ?? "",
+        bio ?? "",
       );
 
       if (user) {
@@ -44,9 +46,6 @@ export const useUserStore = create<UserState>(() => ({
       }
     } catch (error) {
       console.log("Lỗi xảy ra khi updateProfile", error);
-      toast.error(
-        "Có lỗi xảy ra khi cập nhật thông tin người dùng! Vui lòng thử lại sau.",
-      );
     }
   },
 }));

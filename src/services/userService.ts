@@ -17,6 +17,7 @@ export const userService = {
     displayName: string,
     email: string,
     phone: string,
+    birthday: string,
     bio: string,
   ) => {
     const res = await api.put("users", {
@@ -24,6 +25,7 @@ export const userService = {
       displayName,
       email,
       phone,
+      birthday,
       bio,
     });
     return res.data;
