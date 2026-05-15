@@ -91,15 +91,15 @@ const MessageItem = ({
           >
             <Card
               className={cn(
-                " inline-block p-3 rounded-2xl shadow-md border overflow-hidden",
+                " inline-block p-3  shadow-md border overflow-hidden",
                 message.isOwn
-                  ? "bg-primary/20 border-primary/20"
-                  : "bg-background/40 border-border/50",
+                  ? "chat-bubble-sent  self-end p-3 rounded-l-lg"
+                  : "chat-bubble-recivied rounded-r-lg",
               )}
             >
               <p
                 className="
-      text-sm
+      text-lg
       leading-relaxed
       text-foreground
 

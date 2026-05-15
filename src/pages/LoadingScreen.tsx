@@ -1,4 +1,3 @@
-// src/components/LoadingScreen.tsx
 import { useEffect, useState } from "react";
 import { cn } from "@/lib/utils";
 
@@ -8,7 +7,6 @@ const LoadingScreen = () => {
   const [charCount, setCharCount] = useState(0);
   const [progress, setProgress] = useState(0);
 
-  // hiện chữ nhanh hơn
   useEffect(() => {
     if (charCount < BRAND.length) {
       const t = setTimeout(() => setCharCount((c) => c + 1), 55);
@@ -16,7 +14,6 @@ const LoadingScreen = () => {
     }
   }, [charCount]);
 
-  // loading ~1s
   useEffect(() => {
     const start = performance.now();
 

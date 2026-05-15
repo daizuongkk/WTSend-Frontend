@@ -12,10 +12,16 @@ import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/stores/useAuthStore";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { GoogleOAuthProvider } from "@react-oauth/google";
 import { useForm } from "react-hook-form";
 import { Link, useNavigate } from "react-router";
 import { z } from "zod";
 import { AnimatedFieldError } from "../ui/animated-field-errors";
+import ContinueWithFacebook from "./ContinueWithFacebook";
+import GoogleAuth from "./ContinueWithGoogle";
+import { GlassInput } from "../ui/glass-input";
+import { GlassButton } from "../ui/glass-button";
+import ContinueWithGoogle from "./ContinueWithGoogle";
 
 const signUpSchema = z
   .object({
@@ -49,7 +55,7 @@ export function SignupForm({
   ...props
 }: React.ComponentProps<"div">) {
   const navigate = useNavigate();
-  const { signUp } = useAuthStore();
+  const { register: signUp } = useAuthStore();
 
   const {
     register,
@@ -92,11 +98,10 @@ export function SignupForm({
           <Field className="grid gap-x-4 sm:grid-cols-2">
             <Field>
               <FieldLabel htmlFor="firstname">First Name</FieldLabel>
-              <Input
+              <GlassInput
                 id="firstname"
                 type="text"
                 placeholder="First Name"
-                className="pr-20 h-9 bg-white border-border/50 focus:border-primary/50 transition-smooth resize-none"
                 aria-invalid={!!errors.firstName}
                 {...register("firstName")}
                 isValid={!errors.firstName && dirtyFields.firstName}
@@ -105,11 +110,10 @@ export function SignupForm({
             </Field>
             <Field>
               <FieldLabel htmlFor="lastname">Last Name</FieldLabel>
-              <Input
+              <GlassInput
                 id="lastname"
                 type="text"
                 placeholder="Last Name"
-                className="pr-20 h-9 bg-white border-border/50 focus:border-primary/50 transition-smooth resize-none"
                 aria-invalid={!!errors.lastName}
                 {...register("lastName")}
                 isValid={!errors.lastName && dirtyFields.lastName}
@@ -119,11 +123,10 @@ export function SignupForm({
           </Field>
           <Field>
             <FieldLabel htmlFor="email">Email</FieldLabel>
-            <Input
+            <GlassInput
               id="email"
               type="email"
               placeholder="m@example.com"
-              className="pr-20 h-9 bg-white border-border/50 focus:border-primary/50 transition-smooth resize-none"
               aria-invalid={!!errors.email}
               {...register("email")}
               isValid={!errors.email && dirtyFields.email}
@@ -132,12 +135,11 @@ export function SignupForm({
           </Field>
           <Field>
             <FieldLabel htmlFor="username">Username</FieldLabel>
-            <Input
+            <GlassInput
               id="username"
               type="text"
               placeholder="username"
               autoComplete="username"
-              className="pr-20 h-9 bg-white border-border/50 focus:border-primary/50 transition-smooth resize-none"
               {...register("username")}
               aria-invalid={!!errors.username}
               isValid={!errors.username && dirtyFields.username}
@@ -146,12 +148,11 @@ export function SignupForm({
           </Field>
           <Field>
             <FieldLabel htmlFor="password">Password</FieldLabel>
-            <Input
+            <GlassInput
               id="password"
               type="password"
               placeholder="password"
               autoComplete="new-password"
-              className="pr-20 h-9 bg-white border-border/50 focus:border-primary/50 transition-smooth resize-none"
               {...register("password")}
               aria-invalid={!!errors.password}
               isValid={!errors.password && dirtyFields.password}
@@ -160,11 +161,10 @@ export function SignupForm({
           </Field>
           <Field>
             <FieldLabel htmlFor="confirm-password">Confirm Password</FieldLabel>{" "}
-            <Input
+            <GlassInput
               id="confirm-password"
               type="password"
               placeholder="confirm password"
-              className="pr-20 h-9 bg-white border-border/50 focus:border-primary/50 transition-smooth resize-none"
               autoComplete="new-password"
               {...register("confirmPassword")}
               aria-invalid={!!errors.confirmPassword}
@@ -174,35 +174,27 @@ export function SignupForm({
           </Field>
 
           <Field className={cn("pt-4")}>
-            <Button
-              className="active:scale-99"
+            <GlassButton
+              className="w-full active:scale0-105 hover:scale-100"
               type="submit"
               disabled={isSubmitting}
             >
               Create Account
-            </Button>
+            </GlassButton>
           </Field>
           <FieldSeparator>Or</FieldSeparator>
-          <Field className="grid gap-4 sm:grid-cols-2">
-            <Button variant="outline" type="button">
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                viewBox="0 0 24 24"
-                fill="currentColor"
+          <Field className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div className="flex min-w-0 [&>div]:w-full [&_button]:w-full">
+              <ContinueWithFacebook />
+            </div>
+
+            <div className="flex min-w-0 [&>div]:w-full [&_button]:w-full">
+              <GoogleOAuthProvider
+                clientId={import.meta.env.VITE_GOOGLE_CLIENT_ID}
               >
-                <path d="M14 13.5H16.5L17.5 9.5H14V7.5C14 6.47062 14 5.5 16 5.5H17.5V2.1401C17.1743 2.09685 15.943 2 14.6429 2C11.9284 2 10 3.65686 10 6.69971V9.5H7V13.5H10V22H14V13.5Z"></path>
-              </svg>
-              Continue with Facebook
-            </Button>
-            <Button variant="outline" className="w-full" type="button">
-              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
-                <path
-                  d="M12.48 10.92v3.28h7.84c-.24 1.84-.853 3.187-1.787 4.133-1.147 1.147-2.933 2.4-6.053 2.4-4.827 0-8.6-3.893-8.6-8.72s3.773-8.72 8.6-8.72c2.6 0 4.507 1.027 5.907 2.347l2.307-2.307C18.747 1.44 16.133 0 12.48 0 5.867 0 .307 5.387.307 12s5.56 12 12.173 12c3.573 0 6.267-1.173 8.373-3.36 2.16-2.16 2.84-5.213 2.84-7.667 0-.76-.053-1.467-.173-2.053H12.48z"
-                  fill="currentColor"
-                />
-              </svg>
-              Continue with Google
-            </Button>
+                <ContinueWithGoogle />
+              </GoogleOAuthProvider>
+            </div>
           </Field>
         </FieldGroup>
       </form>

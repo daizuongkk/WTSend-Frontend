@@ -3,7 +3,7 @@ import { create } from "zustand";
 
 export const useAvatarStore = create<AvatarState>((set) => ({
   previewUrl: null,
-  formAvatar: null,
+  avatarFile: null,
   setPreviewUrl: (url) => set({ previewUrl: url }),
-  setFormAvatar: (avt) => set({ formAvatar: avt }),
+  setAvatarFile: (avt) => set({ avatarFile: avt }),
 }));

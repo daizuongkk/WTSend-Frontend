@@ -15,7 +15,6 @@ import type { User } from "@/types/user";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Heart } from "lucide-react";
 import { useForm } from "react-hook-form";
-import { toast } from "sonner";
 import { z } from "zod";
 
 const personalInfoSchema = z.object({
@@ -25,9 +24,26 @@ const personalInfoSchema = z.object({
     .min(8, "Tên người dùng tối thiểu 8 ký tự")
     .max(20, "Tên người dùng tối đa 20 ký tự")
     .regex(/^\w+$/, "Tên người dùng chứa ký tự không hợp lệ"),
-  email: z.email("Email không hợp lệ"),
-  phone: z.string().optional(),
-  // Thêm validation cho ngày sinh
+  email: z.email("Email không hợp lệ"), // Sửa lại z.string().email()
+  phone: z
+    .string()
+    .trim()
+    .optional()
+    .refine((phone) => !phone || /^[0-9]{10,15}$/.test(phone), {
+      message: "Số điện thoại không hợp lệ",
+    }),
+
+  // Xử lý file ảnh
+  avatar: z
+    .instanceof(File)
+    .refine((file) => file.size <= 5 * 1024 * 1024, "Ảnh tối đa 5MB")
+    .refine(
+      (file) => ["image/jpeg", "image/png", "image/webp"].includes(file.type),
+      "Định dạng ảnh không hỗ trợ",
+    )
+    .optional()
+    .nullable(),
+
   birthday: z
     .string()
     .refine((date) => !date || !Number.isNaN(Date.parse(date)), {
@@ -61,8 +77,8 @@ type Props = {
 };
 
 const PersonalInfoForm = ({ userInfo }: Props) => {
-  const { updateProfile, updateAvatarUrl } = useUserStore();
-  const { formAvatar } = useAvatarStore();
+  const { updateProfile } = useUserStore();
+  const { avatarFile } = useAvatarStore();
   const {
     register,
     handleSubmit,
@@ -75,27 +91,27 @@ const PersonalInfoForm = ({ userInfo }: Props) => {
       username: userInfo?.username || "",
       email: userInfo?.email || "",
       phone: userInfo?.phone || "",
-      birthday: userInfo?.birthday || "", // Gán giá trị mặc định (định dạng YYYY-MM-DD)
+      birthday: userInfo?.birthday || "",
       bio: userInfo?.bio || "",
     },
   });
 
   if (!userInfo) return null;
 
-  const onSubmit = (data: PersonalInfoValues) => {
-    try {
-      console.log("Dữ liệu cập nhật:", data);
-      updateProfile(data);
+  const onSubmit = async (values: PersonalInfoValues) => {
+    const formData = new FormData();
 
-      if (formAvatar) updateAvatarUrl(formAvatar);
+    formData.append("displayName", values.displayName);
+    formData.append("username", values.username);
+    formData.append("email", values.email);
+    if (values.phone) formData.append("phone", values.phone);
+    if (values.birthday) formData.append("birthday", values.birthday);
+    if (values.bio) formData.append("bio", values.bio);
 
-      toast.success("Cập nhật thông tin thành công");
-    } catch (error) {
-      console.error("Lỗi khi cập nhật:", error);
-      toast.error(
-        "Có lỗi xảy ra khi cập nhật thông tin người dùng! Vui lòng thử lại sau.",
-      );
+    if (avatarFile) {
+      formData.append("avatar", avatarFile);
     }
+    await updateProfile(formData);
   };
 
   return (

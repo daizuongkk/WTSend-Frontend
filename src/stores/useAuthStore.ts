@@ -14,6 +14,10 @@ export const useAuthStore = create<AuthState>()(
       loading: false,
       authInitialized: false,
 
+      setLoading: (status) => {
+        set({ loading: status });
+      },
+
       clearState: () => {
         set({
           accessToken: null,
@@ -27,10 +31,10 @@ export const useAuthStore = create<AuthState>()(
         sessionStorage.clear();
       },
 
-      signUp: async (username, password, email, firstName, lastName) => {
+      register: async (username, password, email, firstName, lastName) => {
         try {
           set({ loading: true });
-          const res = await authService.signUp(
+          const res = await authService.register(
             username,
             password,
             email,
@@ -48,20 +52,13 @@ export const useAuthStore = create<AuthState>()(
           set({ loading: false });
         }
       },
-
-      signIn: async (email, password) => {
+      login: async (email, password) => {
         try {
           get().clearState();
           set({ loading: true });
 
-          const { accessToken, displayName } = await authService.signIn(
-            email,
-            password,
-          );
-          get().setAccessToken(accessToken);
-          await get().fetchMe();
-          await useChatStore.getState().fetchConversations();
-          toast.success("Welcome back, " + displayName);
+          const { accessToken } = await authService.login(email, password);
+          get().handleLoginSuccess(accessToken);
         } catch (error) {
           console.error(error);
           toast.error("Login failed");
@@ -70,8 +67,28 @@ export const useAuthStore = create<AuthState>()(
         }
       },
 
-      signOut: async () => {
-        await authService.signOut();
+      handleLoginSuccess: async (accessToken: string) => {
+        get().setAccessToken(accessToken);
+
+        await get().fetchMe();
+        await useChatStore.getState().fetchConversations();
+        toast.success("Welcome back");
+      },
+      googleLogin: async (credential) => {
+        try {
+          set({ loading: true });
+          const { accessToken } = await authService.googleLogin(credential);
+
+          get().handleLoginSuccess(accessToken);
+        } catch (error) {
+          console.error("Lỗi xảy ra khi đăng nhập với google", error);
+        } finally {
+          set({ loading: false });
+        }
+      },
+
+      logout: async () => {
+        await authService.logout();
         get().clearState();
       },
 

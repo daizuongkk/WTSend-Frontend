@@ -7,6 +7,8 @@ import PersonalInfoForm from "./PeronalInfoForm";
 import PreferencesForm from "./PreferencesForm";
 import PrivacySettings from "./PrivacySettings";
 import { useAvatarStore } from "@/stores/useAvatarStore";
+import { useUserStore } from "@/stores/useUserStore";
+import { Loader2 } from "lucide-react";
 
 interface ProfileDialogProps {
   open: boolean;
@@ -26,7 +28,7 @@ const ProfileDialog = ({ open, setOpen }: ProfileDialogProps) => {
   const [activeTab, setActiveTab] = useState<TabValue>("personal");
   const [prevTab, setPrevTab] = useState<TabValue | null>(null);
   const [animating, setAnimating] = useState(false);
-
+  const { isSaving } = useUserStore();
   const currentIndex = TABS.findIndex((t) => t.value === activeTab);
   const prevIndex = TABS.findIndex((t) => t.value === prevTab);
   const direction = currentIndex > prevIndex ? 1 : -1;
@@ -49,7 +51,21 @@ const ProfileDialog = ({ open, setOpen }: ProfileDialogProps) => {
       <DialogContent
         className="overflow-y-auto max-h-500 p-0 bg-transparent border-0 shadow-2xl"
         aria-describedby={undefined}
+        onPointerDownOutside={(e) => {
+          if (isSaving) e.preventDefault();
+        }}
+        onEscapeKeyDown={(e) => {
+          if (isSaving) e.preventDefault();
+        }}
       >
+        {isSaving && (
+          <div className="absolute inset-0 z-50 flex items-center justify-center bg-background/50 backdrop-blur-[1px]">
+            <div className="flex flex-col items-center gap-2">
+              <Loader2 className="animate-spin size-6 text-primary" />
+              <span className="text-xs font-medium">Đang lưu thông tin...</span>
+            </div>
+          </div>
+        )}
         <div className="bg-gradient-glass">
           <div className="max-w-4xl mx-auto p-4">
             <DialogHeader className="mb-6">

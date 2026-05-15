@@ -1,7 +1,7 @@
 import api from "@/lib/axios";
 
 export const authService = {
-  signUp: async (
+  register: async (
     username: string,
     password: string,
     email: string,
@@ -9,7 +9,7 @@ export const authService = {
     lastName: string,
   ) => {
     const res = await api.post(
-      "auth/sign-up",
+      "auth/register",
       {
         username,
         password,
@@ -25,17 +25,22 @@ export const authService = {
     return res.data;
   },
 
-  signIn: async (email: string, password: string) => {
+  login: async (email: string, password: string) => {
     const res = await api.post(
-      "/auth/sign-in",
+      "/auth/login",
       { email, password },
       { withCredentials: true },
     );
     return res.data;
   },
 
-  signOut: async () => {
-    const res = await api.post("auth/sign-out", {}, { withCredentials: true });
+  googleLogin: async (credential: string) => {
+    const res = await api.post("/auth/google", { credential });
+    return res.data;
+  },
+
+  logout: async () => {
+    const res = await api.post("/auth/logout", {}, { withCredentials: true });
     return res.data;
   },
 

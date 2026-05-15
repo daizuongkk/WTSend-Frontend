@@ -10,6 +10,7 @@ import LoadingScreen from "./pages/LoadingScreen";
 import SignInPage from "./pages/SignInPage";
 import SignUpPage from "./pages/SignUpPage";
 
+import { Loader2 } from "lucide-react";
 import { useAuthStore } from "./stores/useAuthStore";
 import { useChatStore } from "./stores/useChatStore";
 import { useSocketStore } from "./stores/useSocketStore";
@@ -46,7 +47,6 @@ function App() {
     return () => disconnectSocket();
   }, [accessToken, connectSocket, disconnectSocket, fetchMessages]);
 
-  // Hiện splash screen khi app mới mở
   if (showSplash || !authInitialized) {
     return <LoadingScreen />;
   }
@@ -56,6 +56,14 @@ function App() {
       <Toaster richColors />
 
       <BrowserRouter>
+        {!authInitialized && (
+          <div className="absolute inset-0 z-50 flex items-center justify-center bg-background/50 backdrop-blur-[1px]">
+            <div className="flex flex-col items-center gap-2">
+              <Loader2 className="animate-spin size-6 text-primary" />
+              <span className="text-xs font-medium">Đang đăng nhập...</span>
+            </div>
+          </div>
+        )}
         <Routes>
           <Route element={<PublicRoute />}>
             <Route path="/signin" element={<SignInPage />} />

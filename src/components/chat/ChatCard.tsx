@@ -28,7 +28,7 @@ const ChatCard = ({
     <Card
       key={convoId}
       className={cn(
-        "border-none p-3 cursor-pointer transition-smooth glass hover:bg-muted/30",
+        "border-none p-3 cursor-pointer transition-smooth glass-strong hover:bg-muted/30",
         isActive &&
           "ring-2 ring-primary/50 bg-linear-to-tr from-primary-glow/10 to-primary-foreground",
       )}

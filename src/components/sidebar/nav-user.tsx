@@ -1,6 +1,6 @@
 "use client";
 
-import { Bell, ChevronsUpDown, UserIcon } from "lucide-react";
+import { Bell, ChevronsUpDown, LogOut, UserIcon } from "lucide-react";
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
@@ -20,15 +20,22 @@ import {
 } from "@/components/ui/sidebar";
 import type { User } from "@/types/user";
 import { useState } from "react";
-import SignOut from "../auth/logout";
 import FriendRequestDialog from "../friend-request/FriendRequestDialog";
 import ProfileDialog from "../profile/ProfileDialog";
+import { useAuthStore } from "@/stores/useAuthStore";
+import { useNavigate } from "react-router";
 
 export function NavUser({ user }: { user: User }) {
   const { isMobile } = useSidebar();
   const [friendRequestOpen, setFriendRequestOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
+  const { logout } = useAuthStore();
+  const navigate = useNavigate();
+  const handleSignOut = async () => {
+    await logout();
 
+    navigate("/signin");
+  };
   return (
     <>
       <SidebarMenu>
@@ -97,8 +104,10 @@ export function NavUser({ user }: { user: User }) {
               <DropdownMenuItem
                 className="cursor-pointer"
                 variant="destructive"
+                onClick={handleSignOut}
               >
-                <SignOut />
+                <LogOut className="text-destructive" />
+                Đăng Xuất
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>

@@ -12,21 +12,11 @@ export const userService = {
     return res.data;
   },
 
-  updateProfile: async (
-    username: string,
-    displayName: string,
-    email: string,
-    phone: string,
-    birthday: string,
-    bio: string,
-  ) => {
-    const res = await api.put("users", {
-      username,
-      displayName,
-      email,
-      phone,
-      birthday,
-      bio,
+  updateProfile: async (formData: FormData) => {
+    const res = await api.put("users", formData, {
+      headers: {
+        "Content-Type": "multipart/form-data",
+      },
     });
     return res.data;
   },

@@ -7,7 +7,8 @@ export interface AuthState {
   loading: boolean;
   authInitialized: boolean;
   clearState: () => void;
-  signUp: (
+  setLoading: (status: boolean) => void;
+  register: (
     username: string,
     password: string,
     email: string,
@@ -15,9 +16,10 @@ export interface AuthState {
     lastName: string,
   ) => Promise<void>;
 
-  signIn: (email: string, password: string) => Promise<void>;
-
-  signOut: () => Promise<void>;
+  login: (email: string, password: string) => Promise<void>;
+  googleLogin: (credential: string) => Promise<void>;
+  handleLoginSuccess: (accessToken: string) => Promise<void>;
+  logout: () => Promise<void>;
 
   fetchMe: () => Promise<void>;
 
@@ -102,26 +104,21 @@ export interface FriendState {
 export interface UpdateUserParams {
   username: string;
   displayName: string;
+  avatar: File | null;
   email: string;
   phone: string | null;
   birthday: string | null;
   bio: string | null;
 }
 export interface UserState {
+  isSaving: boolean;
   updateAvatarUrl: (formData: FormData) => Promise<void>;
-  updateProfile: ({
-    username,
-    displayName,
-    email,
-    phone,
-    birthday,
-    bio,
-  }: UpdateUserParams) => Promise<void>;
+  updateProfile: (formData: FormData) => Promise<void>;
 }
 
 export interface AvatarState {
   previewUrl: string | null;
-  formAvatar: FormData | null;
+  avatarFile: File | null;
   setPreviewUrl: (url: string | null) => void;
-  setFormAvatar: (avt: FormData | null) => void;
+  setAvatarFile: (avt: File | null) => void;
 }

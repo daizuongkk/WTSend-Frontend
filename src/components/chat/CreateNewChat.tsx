@@ -16,7 +16,7 @@ const CreateNewChat = () => {
       <Dialog>
         <DialogTrigger asChild>
           <Card
-            className="flex-1 p-3 glass hover:shadow-soft transition-smooth cursor-pointer group/card active:scale-[0.98] transition-transform"
+            className="flex-1 p-3 glass-bg hover:shadow-soft transition-smooth cursor-pointer group/card active:scale-[0.98] transition-transform"
             onClick={handleGetFriends}
           >
             <div className="flex items-center gap-4">
