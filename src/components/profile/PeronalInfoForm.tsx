@@ -62,12 +62,17 @@ type EditableField = {
   >;
   label: string;
   type?: string;
+  readOnly?: boolean;
 };
 
 const PERSONAL_FIELDS: EditableField[] = [
   { key: "displayName", label: "Tên hiển thị" },
   { key: "username", label: "Tên người dùng" },
-  { key: "email", label: "Email", type: "email" },
+  // Shown so you can see which address the account uses, but not editable:
+  // the API has no email field on update. Changing it reset email verification,
+  // which put long-standing accounts in scope for the 24h deletion of
+  // unverified registrations, and let anyone move onto an address they do not own.
+  { key: "email", label: "Email", type: "email", readOnly: true },
   { key: "phone", label: "Số điện thoại" },
   { key: "birthday", label: "Ngày sinh", type: "date" }, // Thêm field ngày sinh
 ];
@@ -103,7 +108,6 @@ const PersonalInfoForm = ({ userInfo }: Props) => {
 
     formData.append("displayName", values.displayName);
     formData.append("username", values.username);
-    formData.append("email", values.email);
     if (values.phone) formData.append("phone", values.phone);
     if (values.birthday) formData.append("birthday", values.birthday);
     if (values.bio) formData.append("bio", values.bio);
@@ -129,7 +133,7 @@ const PersonalInfoForm = ({ userInfo }: Props) => {
       <CardContent>
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {PERSONAL_FIELDS.map(({ key, label, type }) => (
+            {PERSONAL_FIELDS.map(({ key, label, type, readOnly }) => (
               <div key={key} className="space-y-2">
                 <Label htmlFor={key}>{label}</Label>
                 <Input
@@ -137,7 +141,9 @@ const PersonalInfoForm = ({ userInfo }: Props) => {
                   type={type ?? "text"}
                   className={`glass-light border-border/30 block w-full ${
                     errors[key] ? "border-destructive/50" : ""
-                  } scheme-dark`} // color-scheme:dark giúp icon lịch hiển thị đẹp trên nền tối
+                  } ${readOnly ? "cursor-not-allowed opacity-60" : ""} scheme-dark`} // color-scheme:dark giúp icon lịch hiển thị đẹp trên nền tối
+                  readOnly={readOnly}
+                  aria-readonly={readOnly}
                   {...register(key)}
                 />
                 {errors[key] && (
