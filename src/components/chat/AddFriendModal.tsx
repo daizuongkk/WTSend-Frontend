@@ -1,5 +1,5 @@
 import { useFriendStore } from "@/stores/useFriendStore";
-import type { User } from "@/types/user";
+import type { UserSummary } from "@/types/user";
 import { UserPlus } from "lucide-react";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
@@ -21,7 +21,7 @@ export interface IFormValues {
 
 const AddFriendModal = () => {
   const [isFound, setIsFound] = useState<boolean | null>(null);
-  const [searchUser, setSearchUser] = useState<User>();
+  const [searchUser, setSearchUser] = useState<UserSummary>();
   const [searchedUsername, setSearchedUsername] = useState("");
   const { loading, searchByUsername, addFriend } = useFriendStore();
 

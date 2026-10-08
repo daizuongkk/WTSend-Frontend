@@ -1,21 +1,16 @@
 import { type Socket } from "socket.io-client";
 import type { Conversation, Message } from "./chat";
-import type { Friend, FriendRequest, User } from "./user";
+import type { Friend, FriendRequest, User, UserSummary } from "./user";
 export interface AuthState {
   accessToken: string | null;
   user: User | null;
   loading: boolean;
   authInitialized: boolean;
+  isLogingout: boolean;
   clearState: () => void;
   setLoading: (status: boolean) => void;
-  register: (
-    username: string,
-    password: string,
-    email: string,
-    firstName: string,
-    lastName: string,
-  ) => Promise<void>;
-
+  register: (email: string, password: string) => Promise<void>;
+  sendVerifyEmail: () => Promise<void>;
   login: (email: string, password: string) => Promise<void>;
   googleLogin: (credential: string) => Promise<void>;
   handleLoginSuccess: (accessToken: string) => Promise<void>;
@@ -27,6 +22,7 @@ export interface AuthState {
 
   initAuth: () => Promise<void>;
 
+  verifyEmail: (token: string) => Promise<void>;
   setAccessToken: (accessToken: string) => void;
   setUser: (user: User) => void;
 }
@@ -93,7 +89,7 @@ export interface FriendState {
   loading: boolean;
   receivedList: FriendRequest[];
   sentList: FriendRequest[];
-  searchByUsername: (username: string) => Promise<User | null>;
+  searchByUsername: (username: string) => Promise<UserSummary | null>;
   addFriend: (to: string, message?: string) => Promise<string>;
   getAllFriendRequests: () => Promise<void>;
   acceptRequest: (requestId: number) => Promise<void>;
