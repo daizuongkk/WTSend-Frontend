@@ -15,9 +15,12 @@ export const chatService = {
   },
 
   async fetchMessages(id: number, cursor: string): Promise<FetchMessageProps> {
-    const res = await api.get(
-      `/messages/${id}?limit=${pageLimit}&cursor=${cursor}`,
-    );
+    // The cursor is opaque -- echo it back untouched, never parse it. Left out
+    // entirely when empty: a bare cursor= used to fail server-side binding.
+    const params = new URLSearchParams({ limit: String(pageLimit) });
+    if (cursor) params.set("cursor", cursor);
+
+    const res = await api.get(`/messages/${id}?${params.toString()}`);
     return {
       messages: res.data.messages,
       cursor: res.data.nextCursor,
