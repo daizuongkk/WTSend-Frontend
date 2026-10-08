@@ -38,10 +38,13 @@ export const chatService = {
     });
     return res.data.message;
   },
+  // Parameter order matches ChatState.sendGroupMessage. It used to be
+  // (conversationId, imgUrl, content), and the store passed content first --
+  // the two swaps cancelled out only because MessageInput pre-swapped as well.
   async sendGroupMessage(
     conversationId: number,
-    imgUrl: string,
-    content: string = "",
+    content: string,
+    imgUrl?: string,
   ) {
     const res = await api.post("/messages/group", {
       content,
