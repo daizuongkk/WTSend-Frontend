@@ -50,7 +50,13 @@ export function LoginForm({
 
     await login(email, password);
 
-    navigate("/", { replace: true });
+    // Read the store after the await, not the `user` captured at render: that
+    // one still holds whatever was there before logging in. And return, because
+    // without it the redirect below ran as well and always won.
+    const signedIn = useAuthStore.getState().user;
+    if (!signedIn) return;
+
+    navigate(signedIn.emailVerified ? "/" : "/email-verify", { replace: true });
   };
 
   return (
@@ -69,7 +75,7 @@ export function LoginForm({
             </a>
             <h1 className="text-xl font-bold">Welcome to WTSend.</h1>
             <FieldDescription>
-              Already have an account? <Link to="/signup">Đăng ký</Link>
+              Already have an account? <Link to="/register">Đăng ký</Link>
             </FieldDescription>
           </div>
           <Field className="gap-2">
@@ -104,8 +110,11 @@ export function LoginForm({
               <button
                 type="button"
                 className="text-xs text-muted-foreground hover:text-primary transition-colors"
+                tabIndex={-1}
               >
-                Quên mật khẩu?
+                <Link to="/forgot-password" tabIndex={-1}>
+                  Quên mật khẩu?
+                </Link>
               </button>
             </div>
 

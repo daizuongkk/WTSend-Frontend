@@ -1,27 +1,32 @@
 import api from "@/lib/axios";
 
 export const authService = {
-  register: async (
-    username: string,
-    password: string,
-    email: string,
-    firstName: string,
-    lastName: string,
-  ) => {
+  register: async (email: string, password: string) => {
     const res = await api.post(
       "auth/register",
       {
-        username,
-        password,
         email,
-        firstName,
-        lastName,
+        password,
       },
       {
         withCredentials: true,
       },
     );
 
+    return res.data;
+  },
+
+  sendVerifyEmail: async () => {
+    const res = await api.post("/send-verify-email", {
+      withCredentials: true,
+    });
+    return res.data;
+  },
+
+  verifyEmail: async (token: string) => {
+    const res = await api.post(`/verify-email?token=${token}`, {
+      withCredentials: true,
+    });
     return res.data;
   },
 
@@ -34,8 +39,11 @@ export const authService = {
     return res.data;
   },
 
-  googleLogin: async (credential: string) => {
-    const res = await api.post("/auth/google", { credential });
+  // An OAuth2 authorization code, not an ID token: ContinueWithGoogle uses
+  // flow: "auth-code". The API field was called credential, which is the name
+  // Google Identity Services gives the ID token in its other flow.
+  googleLogin: async (code: string) => {
+    const res = await api.post("/auth/google", { code });
     return res.data;
   },
 
