@@ -7,20 +7,19 @@ import PublicRoute from "./components/auth/PublicRoute";
 
 import HomePage from "./pages/HomePage";
 import LoadingScreen from "./pages/LoadingScreen";
-import SignInPage from "./pages/SignInPage";
-import SignUpPage from "./pages/SignUpPage";
+import AuthPage from "./pages/AuthPage";
 
-import { Loader2 } from "lucide-react";
 import { useAuthStore } from "./stores/useAuthStore";
 import { useChatStore } from "./stores/useChatStore";
 import { useSocketStore } from "./stores/useSocketStore";
 import { useThemeStore } from "./stores/useThemeStore";
+import VerifyEmailRoute from "./components/auth/VerifyEmailRoute";
 
 function App() {
   const [showSplash, setShowSplash] = useState(true);
 
   const { isDark, setTheme } = useThemeStore();
-  const { accessToken, initAuth, authInitialized } = useAuthStore();
+  const { accessToken, initAuth, authInitialized, user } = useAuthStore();
   const { fetchMessages } = useChatStore();
   const { connectSocket, disconnectSocket } = useSocketStore();
 
@@ -29,7 +28,7 @@ function App() {
 
     const timer = setTimeout(() => {
       setShowSplash(false);
-    }, 1000); // 1s
+    }, 1000);
 
     return () => clearTimeout(timer);
   }, [initAuth]);
@@ -39,7 +38,7 @@ function App() {
   }, [isDark, setTheme]);
 
   useEffect(() => {
-    if (accessToken) {
+    if (accessToken && user?.emailVerified) {
       connectSocket();
       fetchMessages();
     }
@@ -53,23 +52,30 @@ function App() {
 
   return (
     <>
-      <Toaster richColors />
+      <Toaster richColors position="top-right" />
 
       <BrowserRouter>
-        {!authInitialized && (
-          <div className="absolute inset-0 z-50 flex items-center justify-center bg-background/50 backdrop-blur-[1px]">
-            <div className="flex flex-col items-center gap-2">
-              <Loader2 className="animate-spin size-6 text-primary" />
-              <span className="text-xs font-medium">Đang đăng nhập...</span>
-            </div>
-          </div>
-        )}
         <Routes>
           <Route element={<PublicRoute />}>
-            <Route path="/signin" element={<SignInPage />} />
-            <Route path="/signup" element={<SignUpPage />} />
+            <Route path="/login" element={<AuthPage tab="login" />} />
+            <Route path="/register" element={<AuthPage tab="register" />} />
+            <Route
+              path="/forgot-password"
+              element={<AuthPage tab="forgot-password" />}
+            />
+            {/* Reached from the emailed link, so it has to be public. */}
+            <Route
+              path="/reset-password"
+              element={<AuthPage tab="reset-password" />}
+            />
           </Route>
 
+          <Route element={<VerifyEmailRoute />}>
+            <Route
+              path="/email-verify"
+              element={<AuthPage tab="email-verify" />}
+            />
+          </Route>
           <Route element={<ProtectedRoute />}>
             <Route path="/" element={<HomePage />} />
           </Route>
