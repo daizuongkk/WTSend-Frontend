@@ -12,6 +12,11 @@ export const userService = {
     return res.data;
   },
 
+  changePassword: async (currentPassword: string, newPassword: string) => {
+    const res = await api.put("users/password", { currentPassword, newPassword });
+    return res.data;
+  },
+
   updateProfile: async (formData: FormData) => {
     const res = await api.put("users", formData, {
       headers: {
