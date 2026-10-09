@@ -28,11 +28,10 @@ export const useSocketStore = create<SocketState>((set, get) => ({
     socket.on("connect", () => {
       console.log("Đã kết nối với socket");
 
-      // Anything delivered while this socket was down was simply missed -- the
-      // server broadcasts to live rooms and does not replay. Re-reading on every
-      // connect covers the reconnect case as well as the first one, where it is
-      // a cheap no-op because nothing is loaded yet.
-      useChatStore.getState().fetchConversations();
+      // Messages delivered while this socket was down were missed -- the server
+      // broadcasts to live rooms and does not replay -- so the open thread is
+      // re-read. The conversation list is not: it is restored from storage and
+      // fetched after login, the way it was before.
       useChatStore.getState().refreshActiveConversation();
     });
     // Snapshot, sent once to this socket when it connects.

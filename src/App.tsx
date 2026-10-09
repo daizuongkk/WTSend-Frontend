@@ -54,7 +54,6 @@ function App() {
       if (document.visibilityState !== "visible") return;
       if (!useAuthStore.getState().accessToken) return;
 
-      void useChatStore.getState().fetchConversations();
       void useChatStore.getState().refreshActiveConversation();
     };
 
