@@ -7,6 +7,12 @@ import { toast } from "sonner";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
 import EmojiPicker from "./EmojiPicker";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "../ui/tooltip";
 
 const MessageInput = ({ selectedConvo }: { selectedConvo: Conversation }) => {
   const { user } = useAuthStore();
@@ -44,13 +50,27 @@ const MessageInput = ({ selectedConvo }: { selectedConvo: Conversation }) => {
   };
   return (
     <div className="flex items-center gap-2 p-3 min-h-14 bg-background">
-      <Button
-        variant="ghost"
-        size="icon"
-        className="hover:bg-primary/10 transition-smooth"
-      >
-        <ImagePlus className="size-4" />
-      </Button>
+      {/* Media messages are not built yet. Disabled with a tooltip rather than
+          left clickable, so nobody presses it and concludes sending is broken.
+          The backend already stores Message.imgUrl and accepts a message with
+          an image and no text. */}
+      <TooltipProvider>
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <span>
+              <Button
+                variant="ghost"
+                size="icon"
+                disabled
+                className="hover:bg-primary/10 transition-smooth"
+              >
+                <ImagePlus className="size-4" />
+              </Button>
+            </span>
+          </TooltipTrigger>
+          <TooltipContent>Sắp có</TooltipContent>
+        </Tooltip>
+      </TooltipProvider>
       <div className="flex-1 relative ">
         <Input
           onKeyDown={handleKeyPress}

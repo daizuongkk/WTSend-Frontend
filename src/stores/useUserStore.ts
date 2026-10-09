@@ -8,23 +8,6 @@ import { useAvatarStore } from "./useAvatarStore";
 export const useUserStore = create<UserState>((set) => ({
   isSaving: false,
 
-  updateAvatarUrl: async (formData) => {
-    try {
-      const { user, setUser } = useAuthStore.getState();
-      const data = await userService.uploadAvatar(formData);
-
-      if (user) {
-        setUser({
-          ...user,
-          avatarUrl: data.avatarUrl,
-        });
-      }
-    } catch (error) {
-      console.error("Lỗi khi updateAvatarUrl", error);
-      toast.error("Upload avatar thất bại!");
-    }
-  },
-
   updateProfile: async (formData) => {
     try {
       set({ isSaving: true });

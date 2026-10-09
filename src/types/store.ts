@@ -108,7 +108,6 @@ export interface UpdateUserParams {
 }
 export interface UserState {
   isSaving: boolean;
-  updateAvatarUrl: (formData: FormData) => Promise<void>;
   updateProfile: (formData: FormData) => Promise<void>;
 }
 
