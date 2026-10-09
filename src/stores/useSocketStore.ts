@@ -16,6 +16,10 @@ export const useSocketStore = create<SocketState>((set, get) => ({
       query: {
         token: accessToken,
       },
+      // WebSocket only, no HTTP long-polling fallback. This is what lets the
+      // backend run behind a plain load balancer without sticky sessions: a
+      // polling handshake spreads one session across several requests, which
+      // then have to land on the same instance. One socket, one instance.
       transports: ["websocket"],
     });
 
