@@ -13,6 +13,7 @@ export interface AuthState {
   sendVerifyEmail: () => Promise<void>;
   login: (email: string, password: string) => Promise<void>;
   googleLogin: (credential: string) => Promise<void>;
+  facebookLogin: (accessToken: string) => Promise<void>;
   handleLoginSuccess: (accessToken: string) => Promise<void>;
   logout: () => Promise<void>;
 

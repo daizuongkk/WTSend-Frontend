@@ -1,10 +1,10 @@
 import { authService } from "@/services/authService";
 import type { AuthState } from "@/types/store";
+import axios from "axios";
 import { toast } from "sonner";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { useChatStore } from "./useChatStore";
-import axios from "axios";
 
 export const useAuthStore = create<AuthState>()(
   persist(
@@ -13,7 +13,7 @@ export const useAuthStore = create<AuthState>()(
       user: null,
       loading: false,
       authInitialized: false,
-
+      isLogingout: false,
       setLoading: (status) => {
         set({ loading: status });
       },
@@ -31,16 +31,27 @@ export const useAuthStore = create<AuthState>()(
         sessionStorage.clear();
       },
 
-      register: async (username, password, email, firstName, lastName) => {
+      sendVerifyEmail: async () => {
+        try {
+          const { message } = await authService.sendVerifyEmail();
+          toast.success(message);
+        } catch (error) {
+          console.error("Lỗi xảy ra khi sendVerifyEmail", error);
+        }
+      },
+
+      verifyEmail: async (token) => {
+        try {
+          const { accessToken } = await authService.verifyEmail(token);
+          get().handleLoginSuccess(accessToken);
+        } catch (error) {
+          console.error("Lỗi xảy ra khi verifyEmail", error);
+        }
+      },
+      register: async (email, password) => {
         try {
           set({ loading: true });
-          const res = await authService.register(
-            username,
-            password,
-            email,
-            firstName,
-            lastName,
-          );
+          const res = await authService.register(email, password);
           toast.success(res?.message);
         } catch (error) {
           if (axios.isAxiosError(error)) {
@@ -61,7 +72,11 @@ export const useAuthStore = create<AuthState>()(
           get().handleLoginSuccess(accessToken);
         } catch (error) {
           console.error(error);
-          toast.error("Login failed");
+          if (axios.isAxiosError(error)) {
+            toast.error(error.response?.data?.message);
+            // if (error.response?.data.error === "EMAIL_NOT_VERIFIED")
+            //   globalThis.location.href = "/email-verify";
+          }
         } finally {
           set({ loading: false });
         }
@@ -71,9 +86,36 @@ export const useAuthStore = create<AuthState>()(
         get().setAccessToken(accessToken);
 
         await get().fetchMe();
-        await useChatStore.getState().fetchConversations();
-        toast.success("Welcome back");
+
+        if (get().user?.emailVerified) {
+          await useChatStore.getState().fetchConversations();
+          toast.success("Welcome back," + get().user?.displayName);
+        }
       },
+
+      facebookLogin: async (accessToken) => {
+        try {
+          set({ loading: true });
+          const { accessToken: issued } =
+            await authService.facebookLogin(accessToken);
+          await get().handleLoginSuccess(issued);
+        } catch (error) {
+          if (axios.isAxiosError(error)) {
+            // 2013 is FACEBOOK_EMAIL_REQUIRED: Facebook returned a profile with
+            // no address, which this app cannot create an account from.
+            toast.error(
+              error.response?.data?.code === 2013
+                ? "Facebook không cung cấp email. Hãy cấp quyền email rồi thử lại."
+                : (error.response?.data?.message ??
+                    "Đăng nhập Facebook thất bại!"),
+            );
+          }
+          console.error("Lỗi xảy ra khi đăng nhập với Facebook", error);
+        } finally {
+          set({ loading: false });
+        }
+      },
+
       googleLogin: async (credential) => {
         try {
           set({ loading: true });
@@ -88,8 +130,15 @@ export const useAuthStore = create<AuthState>()(
       },
 
       logout: async () => {
-        await authService.logout();
-        get().clearState();
+        try {
+          set({ isLogingout: true });
+          await authService.logout();
+          get().clearState();
+        } catch (error) {
+          console.error("Lỗi xảy ra khi logout", error);
+        } finally {
+          set({ isLogingout: false });
+        }
       },
 
       fetchMe: async () => {
@@ -115,7 +164,7 @@ export const useAuthStore = create<AuthState>()(
           await fetchMe();
         } catch (error) {
           console.error(error);
-          get().clearState();
+          // get().clearState();
         } finally {
           set({ loading: false });
         }

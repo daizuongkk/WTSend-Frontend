@@ -57,6 +57,11 @@ export const authService = {
     return res.data;
   },
 
+  facebookLogin: async (accessToken: string) => {
+    const res = await api.post("/auth/facebook", { accessToken });
+    return res.data;
+  },
+
   logout: async () => {
     const res = await api.post("/auth/logout", {}, { withCredentials: true });
     return res.data;
