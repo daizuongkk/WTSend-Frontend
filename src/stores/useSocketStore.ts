@@ -24,9 +24,25 @@ export const useSocketStore = create<SocketState>((set, get) => ({
     socket.on("connect", () => {
       console.log("Đã kết nối với socket");
     });
-    socket.on("online-users", (userIds) => {
+    // Snapshot, sent once to this socket when it connects.
+    socket.on("online-users", (userIds: string[]) => {
       set({ onlineUsers: userIds });
     });
+
+    // Delta. The server used to rebroadcast the whole list to every socket on
+    // each connect and disconnect, which grew with the square of the user count.
+    socket.on(
+      "presence-changed",
+      ({ userId, online }: { userId: string; online: boolean }) => {
+        set((state) => ({
+          onlineUsers: online
+            ? state.onlineUsers.includes(userId)
+              ? state.onlineUsers
+              : [...state.onlineUsers, userId]
+            : state.onlineUsers.filter((id) => id !== userId),
+        }));
+      },
+    );
 
     socket.on("new-message", ({ message, conversation }) => {
       useChatStore.getState().addMessage(message);
