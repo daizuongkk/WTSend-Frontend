@@ -46,6 +46,22 @@ function App() {
     return () => disconnectSocket();
   }, [accessToken, connectSocket, disconnectSocket, fetchMessages]);
 
+  // A backgrounded tab can miss realtime frames without the socket ever
+  // reporting a disconnect -- a sleeping laptop, a throttled mobile tab. Coming
+  // back into view is the other moment worth re-reading from the server.
+  useEffect(() => {
+    const onVisible = () => {
+      if (document.visibilityState !== "visible") return;
+      if (!useAuthStore.getState().accessToken) return;
+
+      void useChatStore.getState().fetchConversations();
+      void useChatStore.getState().refreshActiveConversation();
+    };
+
+    document.addEventListener("visibilitychange", onVisible);
+    return () => document.removeEventListener("visibilitychange", onVisible);
+  }, []);
+
   if (showSplash || !authInitialized) {
     return <LoadingScreen />;
   }
@@ -53,6 +69,7 @@ function App() {
   return (
     <>
       <Toaster richColors position="top-right" />
+
 
       <BrowserRouter>
         <Routes>

@@ -1,4 +1,5 @@
 import { cn, formatMessageTime, formatSeenTime } from "@/lib/utils";
+import { useChatStore } from "@/stores/useChatStore";
 import type { Conversation, Message, Participant } from "@/types/chat";
 import { useMemo } from "react";
 import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
@@ -19,6 +20,7 @@ const MessageItem = ({
   messages,
   selectedConvo,
 }: MessageItemProps) => {
+  const retryMessage = useChatStore((state) => state.retryMessage);
   const prev = index + 1 < messages.length ? messages[index + 1] : undefined;
   const isShowTime =
     new Date(message.createdAt).getTime() -
@@ -53,7 +55,7 @@ const MessageItem = ({
     <>
       <div
         className={cn(
-          "flex gap-2  mt-1",
+          "flex gap-2  mt-1 mr-4",
           message.isOwn ? "justify-end" : "justify-start",
           message.id === selectedConvo.lastMessage?.id && "message-bounce",
         )}
@@ -93,8 +95,11 @@ const MessageItem = ({
               className={cn(
                 " inline-block p-3  shadow-md border overflow-hidden",
                 message.isOwn
-                  ? "chat-bubble-sent  self-end p-3 rounded-l-lg"
-                  : "chat-bubble-recivied rounded-r-lg",
+                  ? "chat-bubble-sent  self-end p-3 rounded-l-lg rounded-br-none"
+                  : "chat-bubble-recivied rounded-r-lg rounded-tl-none",
+                // Not yet acknowledged by the server, or rejected.
+                message.pending && "opacity-60",
+                message.failed && "opacity-60 ring-1 ring-destructive/60",
               )}
             >
               <p
@@ -102,7 +107,6 @@ const MessageItem = ({
       text-lg
       leading-relaxed
       text-foreground
-
       whitespace-pre-wrap
       wrap-break-word
       break-all
@@ -117,7 +121,18 @@ const MessageItem = ({
               {formatMessageTime(new Date(message.createdAt))}
             </span>
           </div>
-          {message.isOwn &&
+          {message.failed && (
+            // The bubble stays rather than vanishing: losing text someone just
+            // typed is worse than showing it unsent.
+            <button
+              type="button"
+              onClick={() => retryMessage(message.conversationId, message.id)}
+              className="text-destructive mt-0.5 mr-1.5 self-end text-[10px] underline"
+            >
+              Gửi lại
+            </button>
+          )}
+          {message.isOwn && !message.pending && !message.failed &&
             (viewers.length > 0 ? (
               <div className="flex -space-x-1 mt-0.5 justify-end mr-1.5">
                 {viewers.map((viewer) => (

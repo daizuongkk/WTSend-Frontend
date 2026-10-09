@@ -23,6 +23,13 @@ export const useSocketStore = create<SocketState>((set, get) => ({
 
     socket.on("connect", () => {
       console.log("Đã kết nối với socket");
+
+      // Anything delivered while this socket was down was simply missed -- the
+      // server broadcasts to live rooms and does not replay. Re-reading on every
+      // connect covers the reconnect case as well as the first one, where it is
+      // a cheap no-op because nothing is loaded yet.
+      useChatStore.getState().fetchConversations();
+      useChatStore.getState().refreshActiveConversation();
     });
     // Snapshot, sent once to this socket when it connects.
     socket.on("online-users", (userIds: string[]) => {

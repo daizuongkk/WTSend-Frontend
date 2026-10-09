@@ -63,4 +63,13 @@ export interface Message {
   createdAt: string;
   isOwn?: boolean;
   isLastSeen?: boolean;
+
+  // Client-only, set on an optimistic message and never sent to the API. A
+  // pending message carries a negative placeholder id; the stored row replaces
+  // it once the POST returns.
+  pending?: boolean;
+  failed?: boolean;
+  // Kept on the message so a failed send can be retried without the component
+  // having to re-derive who it was addressed to.
+  retryRecipientId?: string | null;
 }

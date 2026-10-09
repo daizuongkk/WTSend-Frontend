@@ -33,13 +33,15 @@ export const chatService = {
     imgUrl?: string,
     content: string = "",
   ) {
-    const res = await api.post("/messages/direct", {
+    const res = await api.post<Message>("/messages/direct", {
       recipientId,
       content,
       imgUrl,
       conversationId,
     });
-    return res.data.message;
+    // The stored message, id included. It used to read res.data.message, which
+    // never existed -- the endpoint returned a plain string.
+    return res.data;
   },
   // Parameter order matches ChatState.sendGroupMessage. It used to be
   // (conversationId, imgUrl, content), and the store passed content first --
@@ -49,12 +51,12 @@ export const chatService = {
     content: string,
     imgUrl?: string,
   ) {
-    const res = await api.post("/messages/group", {
+    const res = await api.post<Message>("/messages/group", {
       content,
       imgUrl,
       conversationId,
     });
-    return res.data.message;
+    return res.data;
   },
 
   async markAsSeen(conversationId: number) {

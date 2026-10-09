@@ -66,6 +66,30 @@ export interface ChatState {
 
   addMessage: (message: Message) => Promise<void>;
 
+  // Optimistic send. addOptimisticMessage returns the placeholder id, or null
+  // when there is no conversation to show it in yet.
+  addOptimisticMessage: (
+    conversationId: number | null,
+    content: string,
+    imgUrl: string | undefined,
+    recipientId: string | null,
+  ) => number | null;
+  settleOptimisticMessage: (
+    conversationId: number | null,
+    optimisticId: number | null,
+    saved: Message,
+  ) => void;
+  failOptimisticMessage: (
+    conversationId: number | null,
+    optimisticId: number | null,
+  ) => void;
+  retryMessage: (conversationId: number, messageId: number) => Promise<void>;
+
+  // Re-reads the newest page and merges by id. Recovery path for a realtime
+  // frame missed while the socket was down -- fetchMessages cannot do this,
+  // since it only ever pages backwards.
+  refreshActiveConversation: () => Promise<void>;
+
   updateConversation: (conversation: Conversation) => void;
   markAsSeen: () => Promise<void>;
   addConvo: (convo: Conversation) => void;
