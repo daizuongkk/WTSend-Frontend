@@ -133,6 +133,8 @@ export interface UpdateUserParams {
 export interface UserState {
   isSaving: boolean;
   updateProfile: (formData: FormData) => Promise<void>;
+  /** Resolves to the value that is actually stored, so a failed call can revert the switch. */
+  setOnlineVisibility: (visible: boolean) => Promise<boolean>;
 }
 
 export interface AvatarState {

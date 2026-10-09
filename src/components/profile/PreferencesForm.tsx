@@ -7,15 +7,30 @@ import {
 } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
+import { useAuthStore } from "@/stores/useAuthStore";
 import { useThemeStore } from "@/stores/useThemeStore";
-import { Moon, Sun } from "lucide-react";
+import { useUserStore } from "@/stores/useUserStore";
+import { Eye, EyeOff, Moon, Sun } from "lucide-react";
 import { useState } from "react";
 
 const PreferencesForm = () => {
   const { isDark, toggleTheme } = useThemeStore();
+  const user = useAuthStore((state) => state.user);
+  const setOnlineVisibility = useUserStore((state) => state.setOnlineVisibility);
 
-  //   các bạn cần handle logic setOnlineStatus
-  const [onlineStatus, setOnlineStatus] = useState(false);
+  // Mirrors the stored value so the switch can move at once and fall back if
+  // the request fails.
+  const [onlineStatus, setOnlineStatus] = useState(
+    user?.showOnlineStatus ?? true,
+  );
+  const [saving, setSaving] = useState(false);
+
+  const handleOnlineStatusChange = async (next: boolean) => {
+    setOnlineStatus(next);
+    setSaving(true);
+    setOnlineStatus(await setOnlineVisibility(next));
+    setSaving(false);
+  };
 
   return (
     <Card className="glass-strong border-border/30">
@@ -63,22 +78,16 @@ const PreferencesForm = () => {
             </p>
           </div>
           <div className="flex items-center gap-2">
-            <Sun className="h-4 w-4 text-muted-foreground" />
+            <EyeOff className="h-4 w-4 text-muted-foreground" />
             <Switch
               id="online-status"
               checked={onlineStatus}
-              onCheckedChange={setOnlineStatus}
+              onCheckedChange={handleOnlineStatusChange}
+              disabled={saving}
               className="data-[state=checked]:bg-primary-glow"
             />
-            <Moon className="h-4 w-4 text-muted-foreground" />
+            <Eye className="h-4 w-4 text-muted-foreground" />
           </div>
-          {/* <GlobeLock />
-          <Switch
-            id="online-status"
-            checked={onlineStatus}
-            onCheckedChange={setOnlineStatus}
-            className="data-[state=checked]:bg-primary-glow"
-          /> */}
         </div>
       </CardContent>
     </Card>

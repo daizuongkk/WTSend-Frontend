@@ -8,6 +8,8 @@ export interface User {
   bio?: string;
   phone?: string;
   phoneVerified: boolean;
+  /** Whether other people may see this user as online. */
+  showOnlineStatus: boolean;
   birthday?: string;
   createdAt?: string;
   updatedAt?: string;
