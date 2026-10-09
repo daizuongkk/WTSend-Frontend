@@ -2,7 +2,7 @@ import type { FriendState } from "@/types/store";
 import { create } from "zustand";
 import { friendService } from "../services/friendService";
 
-export const useFriendStore = create<FriendState>((set, get) => ({
+export const useFriendStore = create<FriendState>((set) => ({
   loading: false,
   receivedList: [],
   sentList: [],

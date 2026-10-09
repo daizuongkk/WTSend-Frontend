@@ -8,7 +8,6 @@ export interface AuthState {
   authInitialized: boolean;
   isLogingout: boolean;
   clearState: () => void;
-  setLoading: (status: boolean) => void;
   register: (email: string, password: string) => Promise<void>;
   sendVerifyEmail: () => Promise<void>;
   login: (email: string, password: string) => Promise<void>;

@@ -67,8 +67,9 @@ export const useSocketStore = create<SocketState>((set, get) => ({
       useChatStore.getState().updateConversation(updatedConversation);
     });
 
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    socket.on("read-message", ({ conversation, lastMessage }) => {
+    // lastMessage comes with the event but the conversation payload already
+    // carries it, so only the conversation is applied.
+    socket.on("read-message", ({ conversation }) => {
       useChatStore.getState().updateConversation(conversation);
     });
     let reconnecting = false;

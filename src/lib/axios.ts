@@ -41,7 +41,11 @@ api.interceptors.response.use(
       return Promise.reject(error);
     }
 
-    if (originalRequest.url.includes("/auth/refresh")) {
+    if (
+      originalRequest.url.includes("/auth/refresh") ||
+      originalRequest.url.includes("/auth/login") ||
+      originalRequest.url.includes("/auth/register")
+    ) {
       useAuthStore.getState().clearState();
       return Promise.reject(error);
     }
@@ -62,7 +66,9 @@ api.interceptors.response.use(
     isRefreshing = true;
 
     try {
-      // Gọi API refresh token
+      // Deliberately not authService.refresh(): that module imports this one, so
+      // calling it from here would make the two circular. It is one request, and
+      // a cycle costs more than the duplication saves.
       const res = await api.post(
         "/auth/refresh",
         {},

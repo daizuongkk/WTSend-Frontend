@@ -34,7 +34,7 @@ export function NavUser({ user }: { user: User }) {
   const handleSignOut = async () => {
     await logout();
 
-    navigate("/signin");
+    navigate("/login");
   };
   return (
     <>

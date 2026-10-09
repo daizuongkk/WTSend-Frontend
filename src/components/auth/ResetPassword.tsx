@@ -1,5 +1,6 @@
 "use client";
 
+import { checkPassword } from "@/lib/passwordPolicy";
 import { authService } from "@/services/authService";
 import { GlassButton } from "@/components/ui/glass-button";
 import {
@@ -17,12 +18,6 @@ import { useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router";
 import { toast } from "sonner";
 
-// Mirrors the backend policy on SignUpRequest, ChangePasswordRequest and
-// ResetPasswordRequest. Checked here only to fail fast -- the server is what
-// actually enforces it.
-const PASSWORD_POLICY =
-  /^(?=.*[0-9])(?=.*[a-z])(?=.*[A-Z])(?=.*[!@#$%^&*()_+\-=[\]{};':"\|,.<>/?]).*$/;
-
 export default function ResetPassword() {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
@@ -35,14 +30,9 @@ export default function ResetPassword() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    if (password.length < 8 || password.length > 64) {
-      toast.error("Mật khẩu phải từ 8 đến 64 ký tự.");
-      return;
-    }
-    if (!PASSWORD_POLICY.test(password)) {
-      toast.error(
-        "Mật khẩu cần ít nhất một chữ số, một chữ thường, một chữ hoa và một ký tự đặc biệt.",
-      );
+    const policyError = checkPassword(password);
+    if (policyError) {
+      toast.error(policyError);
       return;
     }
     if (password !== confirmPassword) {

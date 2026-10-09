@@ -14,10 +14,6 @@ export const useAuthStore = create<AuthState>()(
       loading: false,
       authInitialized: false,
       isLogingout: false,
-      setLoading: (status) => {
-        set({ loading: status });
-      },
-
       clearState: () => {
         set({
           accessToken: null,
@@ -27,7 +23,6 @@ export const useAuthStore = create<AuthState>()(
         });
         useChatStore.getState().reset();
         localStorage.removeItem("auth-storage");
-        localStorage.removeItem("chat-storage");
         sessionStorage.clear();
       },
 

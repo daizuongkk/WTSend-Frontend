@@ -9,16 +9,12 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { checkPassword } from "@/lib/passwordPolicy";
 import { userService } from "@/services/userService";
 import { useAuthStore } from "@/stores/useAuthStore";
 import axios from "axios";
 import { useState } from "react";
 import { toast } from "sonner";
-
-// Mirrors the backend policy shared by SignUpRequest, ChangePasswordRequest and
-// ResetPasswordRequest. Checked here to fail fast; the server enforces it.
-const PASSWORD_POLICY =
-  /^(?=.*[0-9])(?=.*[a-z])(?=.*[A-Z])(?=.*[!@#$%^&*()_+\-=[\]{};':"\|,.<>/?]).*$/;
 
 type Props = {
   open: boolean;
@@ -42,14 +38,9 @@ const ChangePasswordDialog = ({ open, setOpen }: Props) => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    if (newPassword.length < 8 || newPassword.length > 64) {
-      toast.error("Mật khẩu phải từ 8 đến 64 ký tự.");
-      return;
-    }
-    if (!PASSWORD_POLICY.test(newPassword)) {
-      toast.error(
-        "Mật khẩu cần ít nhất một chữ số, một chữ thường, một chữ hoa và một ký tự đặc biệt.",
-      );
+    const policyError = checkPassword(newPassword);
+    if (policyError) {
+      toast.error(policyError);
       return;
     }
     if (newPassword !== confirmPassword) {
