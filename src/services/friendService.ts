@@ -2,7 +2,11 @@ import api from "@/lib/axios";
 
 export const friendService = {
   async searchByUsername(username: string) {
-    const res = await api.get(`/users/search?username=${username}`);
+    // Encoded: a username with a & or a # was cut off or changed the query
+    // string, and the search then looked for something the user never typed.
+    const res = await api.get(
+      `/users/search?username=${encodeURIComponent(username)}`,
+    );
     return res.data;
   },
 
@@ -14,31 +18,23 @@ export const friendService = {
     return res.data;
   },
 
+  // None of these three catch. They used to, which made every one of them
+  // return undefined on failure instead of throwing -- so the store could not
+  // tell a refused accept from an accepted one, and removed the request from
+  // the list either way. The user was left believing they had a new friend.
   async getAllFriendRequests() {
-    try {
-      const res = await api.get("/friend-requests");
-      const { sent, received } = res.data;
-      return { sent, received };
-    } catch (error) {
-      console.error("Lỗi khi get friend request", error);
-    }
+    const res = await api.get("/friend-requests");
+    const { sent, received } = res.data;
+    return { sent, received };
   },
 
   async acceptFriendRequest(requestId: number) {
-    try {
-      const res = await api.post(`/friend-requests/${requestId}/accept`);
-      return res.data;
-    } catch (error) {
-      console.error("Lỗi khi chấp nhận lời mời kết bạn", error);
-    }
+    const res = await api.post(`/friend-requests/${requestId}/accept`);
+    return res.data;
   },
 
   async declineRequest(requestId: number) {
-    try {
-      await api.post(`/friend-requests/${requestId}/reject`);
-    } catch (error) {
-      console.error("Lỗi khi từ chối lời mời kết bạn", error);
-    }
+    await api.post(`/friend-requests/${requestId}/reject`);
   },
 
   async getFriendList() {

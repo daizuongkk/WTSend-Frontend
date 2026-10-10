@@ -1,3 +1,4 @@
+import axios from "axios";
 import { useFriendStore } from "@/stores/useFriendStore";
 import type { UserSummary } from "@/types/user";
 import { UserPlus } from "lucide-react";
@@ -64,7 +65,16 @@ const AddFriendModal = () => {
       toast.success(message);
       handleCancel();
     } catch (error) {
-      console.error("Lỗi khi  gửi request từ form", error);
+      console.error("Lỗi khi gửi request từ form", error);
+      // Red, and the dialog stays open so the message the user typed is not
+      // thrown away. This branch used to do nothing at all, while the line
+      // above reported the failure as a success.
+      toast.error(
+        axios.isAxiosError(error)
+          ? (error.response?.data?.message ??
+              "Không gửi được lời mời kết bạn. Hãy thử lại.")
+          : "Không gửi được lời mời kết bạn. Hãy thử lại.",
+      );
     }
   });
   const handleCancel = () => {

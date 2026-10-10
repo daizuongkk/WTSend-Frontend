@@ -1,4 +1,5 @@
 import type { FriendState } from "@/types/store";
+import { toast } from "sonner";
 import { create } from "zustand";
 import { friendService } from "../services/friendService";
 
@@ -29,7 +30,11 @@ export const useFriendStore = create<FriendState>((set) => ({
       return res;
     } catch (error) {
       console.error("lỗi xảy ra khi add Friend", error);
-      return "Lỗi xảy ra khi gửi lời mời kết bạn. Hãy thử lại.";
+      // Rethrown, not returned as a string. The caller passed whatever came
+      // back to toast.success, so a refusal -- already friends, request
+      // already sent, user not found -- appeared as a green toast carrying the
+      // error text, and the dialog closed as though it had worked.
+      throw error;
     } finally {
       set({ loading: false });
     }
@@ -44,6 +49,7 @@ export const useFriendStore = create<FriendState>((set) => ({
       set({ receivedList: received, sentList: sent });
     } catch (error) {
       console.error("Lỗi xảy ra khi get friend request", error);
+      toast.error("Không tải được danh sách lời mời kết bạn.");
     } finally {
       set({ loading: false });
     }
@@ -52,11 +58,15 @@ export const useFriendStore = create<FriendState>((set) => ({
     try {
       set({ loading: true });
       await friendService.acceptFriendRequest(requestId);
+      // Only now. The service used to swallow its own failure, so this ran
+      // regardless and the request vanished from the list whether or not the
+      // friendship was ever created.
       set((state) => ({
         receivedList: state.receivedList.filter((r) => r.id !== requestId),
       }));
     } catch (error) {
       console.error("Lỗi xảy ra khi accept friend request", error);
+      toast.error("Không chấp nhận được lời mời. Hãy thử lại.");
     } finally {
       set({ loading: false });
     }
@@ -70,6 +80,7 @@ export const useFriendStore = create<FriendState>((set) => ({
       }));
     } catch (error) {
       console.error("Lỗi xảy ra khi decline friend request", error);
+      toast.error("Không từ chối được lời mời. Hãy thử lại.");
     } finally {
       set({ loading: false });
     }
@@ -81,8 +92,9 @@ export const useFriendStore = create<FriendState>((set) => ({
       const friends = await friendService.getFriendList();
       set({ friends: friends });
     } catch (error) {
-      console.log("Lỗi xảy ra khi load friends", error);
+      console.error("Lỗi xảy ra khi load friends", error);
       set({ friends: [] });
+      toast.error("Không tải được danh sách bạn bè.");
     } finally {
       set({ loading: false });
     }
