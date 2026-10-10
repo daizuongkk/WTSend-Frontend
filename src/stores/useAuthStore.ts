@@ -160,7 +160,13 @@ export const useAuthStore = create<AuthState>()(
           await fetchMe();
         } catch (error) {
           console.error(error);
-          // get().clearState();
+          // Rethrown. useSocketStore awaits this and has a give-up branch for a
+          // session that is really gone, and while this swallowed the failure
+          // that branch was dead code: a dead refresh cookie produced an
+          // endless reconnect loop instead of a sign-out. initAuth catches it
+          // and clears state, which is the right answer for a cookie that no
+          // longer works.
+          throw error;
         } finally {
           set({ loading: false });
         }
