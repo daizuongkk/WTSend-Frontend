@@ -39,9 +39,13 @@ export const useAuthStore = create<AuthState>()(
       verifyEmail: async (token) => {
         try {
           const { accessToken } = await authService.verifyEmail(token);
-          get().handleLoginSuccess(accessToken);
+          await get().handleLoginSuccess(accessToken);
         } catch (error) {
           console.error("Lỗi xảy ra khi verifyEmail", error);
+          // Rethrown so the page can show its error state. Swallowed, an
+          // expired or already-used link resolved like a success and the user
+          // was told their email was verified when it was not.
+          throw error;
         }
       },
       register: async (email, password) => {
@@ -117,9 +121,22 @@ export const useAuthStore = create<AuthState>()(
           set({ loading: true });
           const { accessToken } = await authService.googleLogin(credential);
 
-          get().handleLoginSuccess(accessToken);
+          await get().handleLoginSuccess(accessToken);
         } catch (error) {
           console.error("Lỗi xảy ra khi đăng nhập với google", error);
+          if (axios.isAxiosError(error)) {
+            // 2014 is PROVIDER_LINK_NOT_ALLOWED: the address already has an
+            // account this provider cannot be linked onto automatically.
+            toast.error(
+              error.response?.data?.code === 2014
+                ? "Email này đã có tài khoản. Hãy đăng nhập bằng cách bạn vẫn dùng, rồi liên kết Google trong cài đặt."
+                : (error.response?.data?.message ??
+                    "Đăng nhập Google thất bại!"),
+            );
+          }
+          // Rethrown so the button can stop showing itself as busy. It had no
+          // way to know the exchange had failed, and stayed disabled.
+          throw error;
         } finally {
           set({ loading: false });
         }

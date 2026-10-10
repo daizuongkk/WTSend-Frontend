@@ -14,8 +14,17 @@ const ContinueWithGoogle = ({ className }: Props) => {
 
   const [isGoogleOpen, setIsGoogleOpen] = useState(false);
   const googleAuth = useGoogleLogin({
-    onSuccess: (credentialResponse) => {
-      googleLogin(credentialResponse.code);
+    onSuccess: async (credentialResponse) => {
+      try {
+        await googleLogin(credentialResponse.code);
+      } catch (error) {
+        console.error("Lỗi khi đăng nhập Google:", error);
+      } finally {
+        // Reset here as well as in the two error callbacks. Neither of those
+        // fires when Google succeeds and the token exchange then fails, so the
+        // button stayed disabled with no way back except a reload.
+        setIsGoogleOpen(false);
+      }
     },
 
     onError: (error) => {

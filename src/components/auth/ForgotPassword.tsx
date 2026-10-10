@@ -32,16 +32,14 @@ export default function ForgotPassword() {
       setIsSubmitted(true);
     } catch (error) {
       if (axios.isAxiosError(error)) {
-        const code = error.response?.data?.code;
-        // 2008 is EMAIL_NOT_VERIFIED: the account exists but has never proved it
-        // owns the address, so a verification link went out instead.
-        if (code === 2008) {
-          toast.error(
-            "Tài khoản chưa xác thực email. Chúng tôi đã gửi lại email xác thực, hãy xác thực trước khi đặt lại mật khẩu.",
-          );
-        } else {
-          toast.error(error.response?.data?.message ?? "Có lỗi xảy ra, hãy thử lại.");
-        }
+        // No special case for an unverified account any more. The API answers
+        // the same 200 for every address -- registered, verified, unverified or
+        // unknown -- precisely so that nothing here can tell them apart, and
+        // the branch that reported EMAIL_NOT_VERIFIED was what gave that away.
+        // A verification link still goes out; it is simply not announced.
+        toast.error(
+          error.response?.data?.message ?? "Có lỗi xảy ra, hãy thử lại.",
+        );
       }
       console.error(error);
     } finally {

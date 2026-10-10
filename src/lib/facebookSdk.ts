@@ -65,12 +65,33 @@ export const loadFacebookSdk = (): Promise<FacebookSdk> => {
         // Pinned: an unpinned version silently changes the API under us.
         version: "v21.0",
       });
-      if (window.FB) resolve(window.FB);
-      else reject(new Error("Facebook SDK đã tải nhưng không khởi tạo được"));
+      if (window.FB) {
+        resolve(window.FB);
+        return;
+      }
+
+      // Cache and tag both cleared, so a retry starts from a clean slate
+      // rather than finding a script that has already failed to initialise and
+      // will never fire again.
+      loader = null;
+      document.getElementById(SDK_ELEMENT_ID)?.remove();
+      reject(new Error("Facebook SDK đã tải nhưng không khởi tạo được"));
     };
 
     const existing = document.getElementById(SDK_ELEMENT_ID);
-    if (existing) return;
+    if (existing) {
+      // The tag is already in the page, so the fbAsyncInit assigned just above
+      // -- it is reassigned on every call -- is what settles this promise when
+      // the script initialises. Returning without wiring the failure path left
+      // the promise hanging for ever, and every caller awaiting it with it:
+      // the Facebook button simply never came back.
+      existing.addEventListener("error", () => {
+        loader = null;
+        existing.remove();
+        reject(new Error("Không tải được Facebook SDK"));
+      });
+      return;
+    }
 
     const script = document.createElement("script");
     script.id = SDK_ELEMENT_ID;
@@ -80,8 +101,10 @@ export const loadFacebookSdk = (): Promise<FacebookSdk> => {
     script.crossOrigin = "anonymous";
     script.onerror = () => {
       // Clear the cache so a later attempt can retry rather than resolving a
-      // promise that will never settle.
+      // promise that will never settle. The tag goes too, or that retry finds
+      // it and waits on a script that is never going to load.
       loader = null;
+      script.remove();
       reject(new Error("Không tải được Facebook SDK"));
     };
     document.body.appendChild(script);

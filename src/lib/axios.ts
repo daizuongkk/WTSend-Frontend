@@ -57,6 +57,11 @@ api.interceptors.response.use(
       })
         .then((token) => {
           originalRequest.headers.Authorization = `Bearer ${token}`;
+          // Marked before the replay. Without it, a queued request that 401s
+          // again re-entered this interceptor as a first-time failure and
+          // started another refresh -- so one dead token could set off a chain
+          // of them.
+          originalRequest._retry = true;
           return api(originalRequest);
         })
         .catch((err) => Promise.reject(err));
