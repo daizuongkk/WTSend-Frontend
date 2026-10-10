@@ -13,6 +13,16 @@ import { useSocketStore } from "./useSocketStore";
 let optimisticIdSeed = 0;
 const nextOptimisticId = () => --optimisticIdSeed;
 
+// Conversations with a page request already in flight.
+//
+// Module-level rather than store state on purpose: it is never rendered, and a
+// flag in the store would be written by `set` during a request that may never
+// return -- a failed fetch would then leave that conversation permanently
+// unloadable. Two concurrent calls for one conversation both read the same
+// nextCursor and both prepended the same page, which is how the same messages
+// appeared twice after a fast scroll to the top.
+const pageRequestsInFlight = new Set<number>();
+
 export const useChatStore = create<ChatState>()(
   persist(
     (set, get) => ({
@@ -58,6 +68,7 @@ export const useChatStore = create<ChatState>()(
           current?.nextCursor === undefined ? "" : current?.nextCursor;
 
         if (nextCursor === null) return;
+        if (pageRequestsInFlight.has(convoId)) return;
 
         const isFirstLoad = !current || current.items.length === 0;
 
@@ -66,6 +77,7 @@ export const useChatStore = create<ChatState>()(
         } else {
           set({ messageLoading: true });
         }
+        pageRequestsInFlight.add(convoId);
         await new Promise((r) => setTimeout(r, 500));
         try {
           const { messages: fetched, cursor } = await chatService.fetchMessages(
@@ -79,8 +91,14 @@ export const useChatStore = create<ChatState>()(
 
           set((state) => {
             const prev = state.messages[convoId]?.items ?? [];
-            const merged =
-              prev.length > 0 ? [...processed, ...prev] : processed;
+            // By id, because a message can arrive twice: the socket delivers
+            // one that this page then also returns, and a keyset page can
+            // repeat a row across a boundary.
+            const known = new Set(prev.map((m) => m.id));
+            const merged = [
+              ...processed.filter((m) => !known.has(m.id)),
+              ...prev,
+            ];
             return {
               messages: {
                 ...state.messages,
@@ -96,6 +114,7 @@ export const useChatStore = create<ChatState>()(
           console.error("Có lỗi xảy ra khi fetchMessages", error);
           toast.error("Không tải được tin nhắn.");
         } finally {
+          pageRequestsInFlight.delete(convoId);
           set({ messageLoading: false, initialLoading: false });
         }
       },
@@ -175,14 +194,17 @@ export const useChatStore = create<ChatState>()(
 
         set((state) => {
           const bucket = state.messages[conversationId];
-          if (!bucket) return state;
           return {
             messages: {
               ...state.messages,
-              [conversationId]: {
-                ...bucket,
-                items: [...bucket.items, optimistic],
-              },
+              [conversationId]: bucket
+                ? { ...bucket, items: [...bucket.items, optimistic] }
+                : // No bucket means this thread has never been opened.
+                  // Returning state unchanged meant the bubble never appeared
+                  // at all, and settle and fail then had nothing to update
+                  // either -- so a message that sent perfectly well looked
+                  // lost.
+                  { items: [optimistic], hasMore: true, nextCursor: undefined },
             },
           };
         });
@@ -195,11 +217,10 @@ export const useChatStore = create<ChatState>()(
 
         set((state) => {
           const bucket = state.messages[conversationId];
-          if (!bucket) return state;
 
           // Filtering the real id too, because the socket echo can land before
           // this response does -- in which case the row is already here.
-          const withoutEither = bucket.items.filter(
+          const withoutEither = (bucket?.items ?? []).filter(
             (m) => m.id !== optimisticId && m.id !== saved.id,
           );
 
@@ -207,7 +228,8 @@ export const useChatStore = create<ChatState>()(
             messages: {
               ...state.messages,
               [conversationId]: {
-                ...bucket,
+                hasMore: bucket?.hasMore ?? true,
+                nextCursor: bucket ? bucket.nextCursor : undefined,
                 items: [...withoutEither, { ...saved, isOwn: true }],
               },
             },
@@ -298,6 +320,23 @@ export const useChatStore = create<ChatState>()(
             const bucket = state.messages[activeConversationId];
             if (!bucket) return state;
 
+            // A gap: this page overlaps nothing already loaded, so more
+            // messages arrived while the socket was down than one page holds
+            // and the ones in between are missing. Merging would splice the
+            // newest page onto the old history with a hole in the middle and no
+            // cursor that could ever fill it, so the bucket goes instead and
+            // the next open loads the thread from the top.
+            const nothingInCommon =
+              bucket.items.length > 0 &&
+              fetched.length > 0 &&
+              !fetched.some((m) => bucket.items.some((b) => b.id === m.id));
+
+            if (nothingInCommon) {
+              const withoutThisThread = { ...state.messages };
+              delete withoutThisThread[activeConversationId];
+              return { messages: withoutThisThread };
+            }
+
             const byId = new Map(bucket.items.map((m) => [m.id, m]));
             for (const m of fetched) {
               byId.set(m.id, { ...m, isOwn: m.sender.id === user.id });
@@ -335,26 +374,38 @@ export const useChatStore = create<ChatState>()(
       addMessage: async (message) => {
         try {
           const { user } = useAuthStore.getState();
-          const { fetchMessages } = get();
           message.isOwn = message.sender.id === user?.id;
           const convoId = message.conversationId;
 
-          let prevItems = get().messages[convoId]?.items ?? [];
-          if (prevItems.length === 0) {
-            await fetchMessages(message.conversationId);
-            prevItems = get().messages[convoId]?.items ?? [];
-          }
+          // Pull the first page for a thread nobody has opened, so the new
+          // message does not sit alone above an empty history.
+          if ((get().messages[convoId]?.items.length ?? 0) === 0)
+            await get().fetchMessages(convoId);
 
           set((state) => {
-            if (prevItems.some((m) => m.id === message.id)) return state;
+            // Read inside set(), not before the await above: the fetch lands in
+            // between, and the stale copy then overwrote the page it had just
+            // loaded with a single message.
+            const bucket = state.messages[convoId];
+            const items = bucket?.items ?? [];
+            if (items.some((m) => m.id === message.id)) return state;
 
             return {
               messages: {
                 ...state.messages,
                 [convoId]: {
-                  items: [...prevItems, message],
-                  hasMore: state.messages[convoId].hasMore,
-                  nextCursor: state.messages[convoId].nextCursor ?? undefined,
+                  items: [...items, message],
+                  // Both guarded: the fetch above can fail, and reading
+                  // .hasMore off a bucket that was never created threw a
+                  // TypeError inside set() -- which loses the message and the
+                  // update together.
+                  hasMore: bucket?.hasMore ?? true,
+                  // `null` means the history is exhausted, `undefined` that it
+                  // was never loaded; they are not interchangeable. `??
+                  // undefined` turned the first into the second, so the next
+                  // fetch asked for page one again and prepended a second copy
+                  // of every message in the thread.
+                  nextCursor: bucket ? bucket.nextCursor : undefined,
                 },
               },
             };
@@ -365,11 +416,24 @@ export const useChatStore = create<ChatState>()(
       },
 
       updateConversation: (conversation) => {
-        set((state) => ({
-          conversations: state.conversations.map((c) =>
-            c.id === conversation.id ? { ...c, ...conversation } : c,
-          ),
-        }));
+        set((state) => {
+          const exists = state.conversations.some(
+            (c) => c.id === conversation.id,
+          );
+
+          // Inserted when absent, not only merged. The first message to a new
+          // friend arrives carrying a conversation the sidebar has never seen,
+          // and map() over a list that does not contain it is a no-op -- so
+          // that message, the one that creates the thread, appeared nowhere at
+          // all until a full reload.
+          return {
+            conversations: exists
+              ? state.conversations.map((c) =>
+                  c.id === conversation.id ? { ...c, ...conversation } : c,
+                )
+              : [conversation, ...state.conversations],
+          };
+        });
       },
       markAsSeen: async () => {
         try {
