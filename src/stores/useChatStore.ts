@@ -1,5 +1,5 @@
 import { chatService } from "@/services/chatService";
-import type { Message } from "@/types/chat";
+import type { Conversation, Message } from "@/types/chat";
 import type { ChatState } from "@/types/store";
 import { toast } from "sonner";
 import { create } from "zustand";
@@ -22,6 +22,24 @@ const nextOptimisticId = () => --optimisticIdSeed;
 // nextCursor and both prepended the same page, which is how the same messages
 // appeared twice after a fast scroll to the top.
 const pageRequestsInFlight = new Set<number>();
+
+/**
+ * Newest conversation first, which is the order the API already returns and
+ * the order the sidebar never had.
+ *
+ * Nothing on the render path sorted, so a conversation that received a message
+ * updated its preview line and its badge and then stayed exactly where it was,
+ * jumping to the top only on the next full load. lastMessageAt was in the
+ * socket payload the whole time and simply unused.
+ *
+ * A conversation with no message yet has no lastMessageAt; id descending puts
+ * the most recently created of those first, which is the only sensible guess.
+ */
+const byRecency = (a: Conversation, b: Conversation) => {
+  const left = a.lastMessageAt ? Date.parse(a.lastMessageAt) : 0;
+  const right = b.lastMessageAt ? Date.parse(b.lastMessageAt) : 0;
+  return right - left || b.id - a.id;
+};
 
 export const useChatStore = create<ChatState>()(
   persist(
@@ -49,7 +67,7 @@ export const useChatStore = create<ChatState>()(
           set({ convoLoading: true });
           await new Promise((r) => setTimeout(r, 500));
           const conversations = await chatService.fetchConversations();
-          set({ conversations, convoLoading: false });
+          set({ conversations: [...conversations].sort(byRecency), convoLoading: false });
         } catch (err) {
           console.error(err);
           toast.error("Không tải được danh sách trò chuyện.");
@@ -426,13 +444,13 @@ export const useChatStore = create<ChatState>()(
           // and map() over a list that does not contain it is a no-op -- so
           // that message, the one that creates the thread, appeared nowhere at
           // all until a full reload.
-          return {
-            conversations: exists
-              ? state.conversations.map((c) =>
-                  c.id === conversation.id ? { ...c, ...conversation } : c,
-                )
-              : [conversation, ...state.conversations],
-          };
+          const next = exists
+            ? state.conversations.map((c) =>
+                c.id === conversation.id ? { ...c, ...conversation } : c,
+              )
+            : [conversation, ...state.conversations];
+
+          return { conversations: next.sort(byRecency) };
         });
       },
       markAsSeen: async () => {
@@ -483,14 +501,20 @@ export const useChatStore = create<ChatState>()(
           const exists = state.conversations.some((c) => c.id === convo.id);
 
           if (exists) get().fetchMessages(convo.id);
+
+          // Opened only for whoever created it. `type === "DIRECT"` meant the
+          // recipient was yanked out of whatever thread they were reading the
+          // moment somebody started a new one with them -- and now that DIRECT
+          // conversations are announced too, that would happen for real.
+          const createdByMe = convo.groupInfo?.creatorId === user?.id;
+
           return {
             conversations: exists
               ? state.conversations
-              : [convo, ...state.conversations],
-            activeConversationId:
-              convo.groupInfo?.creatorId === user?.id || convo.type === "DIRECT"
-                ? convo.id
-                : state.activeConversationId,
+              : [convo, ...state.conversations].sort(byRecency),
+            activeConversationId: createdByMe
+              ? convo.id
+              : state.activeConversationId,
           };
         });
       },
