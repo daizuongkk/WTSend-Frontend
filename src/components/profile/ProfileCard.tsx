@@ -12,12 +12,20 @@ interface ProfileCardProps {
 }
 
 const ProfileCard = ({ user }: ProfileCardProps) => {
-  const { onlineUsers } = useSocketStore();
+  const { socket } = useSocketStore();
   const { previewUrl } = useAvatarStore();
 
   if (!user) return;
   const bio = user.bio || "Will code for food";
-  const isOnline = !!onlineUsers.includes(user.id);
+
+  // This card shows your own profile -- ProfileDialog passes the logged-in
+  // user -- and your own presence cannot come from onlineUsers. The server
+  // leaves the viewer out of their own audience on purpose (`other.id <>
+  // :userId`), so that list can never contain this id and the dot was
+  // permanently grey next to a label that always read "online". For yourself,
+  // online means this tab holds a live socket and you have not hidden
+  // yourself.
+  const isOnline = !!socket?.connected && user.showOnlineStatus;
   return (
     <Card className="overflow-hidden p-0 h-52 bg-linear-to-r from-indigo-500 via-purple-500 bg-pink-500">
       <CardContent className="mt-20 pb-8 flex flex-col sm:flex-row items-center sm:items-end gap-6">
@@ -55,7 +63,7 @@ const ProfileCard = ({ user }: ProfileCardProps) => {
               isOnline ? "bg-green-500 animate-pulse" : "bg-slate-500",
             )}
           ></div>
-          online
+          {isOnline ? "online" : "offline"}
         </Badge>
       </CardContent>
     </Card>
