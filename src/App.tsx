@@ -20,7 +20,6 @@ function App() {
 
   const { isDark, setTheme } = useThemeStore();
   const { accessToken, initAuth, authInitialized, user } = useAuthStore();
-  const { fetchMessages } = useChatStore();
   const { connectSocket, disconnectSocket } = useSocketStore();
 
   useEffect(() => {
@@ -37,14 +36,24 @@ function App() {
     setTheme(isDark);
   }, [isDark, setTheme]);
 
+  // One boolean, not the token itself, and that is the whole point. With
+  // accessToken in the dependency list, every rotation -- one every few
+  // minutes, since the access token lives five -- ran the cleanup and tore the
+  // socket down, and each teardown announces the user offline to all their
+  // friends. `user` was also read here without being in the list, so a first
+  // login on a device (token set first, user set after an awaited fetch) ran
+  // the effect while user was still null, skipped the body, and never re-ran:
+  // no socket at all until something else changed the token.
+  const canConnect = !!accessToken && !!user?.emailVerified;
+
   useEffect(() => {
-    if (accessToken && user?.emailVerified) {
-      connectSocket();
-      fetchMessages();
-    }
+    if (canConnect) connectSocket();
 
     return () => disconnectSocket();
-  }, [accessToken, connectSocket, disconnectSocket, fetchMessages]);
+    // fetchMessages() used to be called here too. It takes no argument, so it
+    // falls back to activeConversationId, which is not persisted -- on a reload
+    // it returned immediately every time.
+  }, [canConnect, connectSocket, disconnectSocket]);
 
   // A backgrounded tab can miss realtime frames without the socket ever
   // reporting a disconnect -- a sleeping laptop, a throttled mobile tab. Coming

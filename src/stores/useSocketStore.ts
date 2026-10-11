@@ -39,11 +39,13 @@ export const useSocketStore = create<SocketState>((set, get) => ({
       // A connection that worked restores the full retry budget.
       retryCount = 0;
 
-      // Messages delivered while this socket was down were missed -- the server
-      // broadcasts to live rooms and does not replay -- so the open thread is
-      // re-read. The conversation list is not: it is restored from storage and
-      // fetched after login, the way it was before.
+      // Everything delivered while this socket was down was missed -- the
+      // server broadcasts to live rooms and does not replay -- so both halves
+      // are re-read: the open thread's messages, and the conversation list,
+      // whose last-message line and unread badges are otherwise frozen at
+      // whatever storage rehydrated.
       useChatStore.getState().refreshActiveConversation();
+      useChatStore.getState().fetchConversations();
     });
     // Snapshot, sent once to this socket when it connects.
     socket.on("online-users", (userIds: string[]) => {
@@ -68,17 +70,20 @@ export const useSocketStore = create<SocketState>((set, get) => ({
     socket.on("new-message", ({ message, conversation }) => {
       useChatStore.getState().addMessage(message);
 
-      const updatedConversation = {
-        ...conversation,
-      };
+      // Applied BEFORE markAsSeen, and the order is load-bearing. markAsSeen
+      // reads the store to decide whether there is anything to mark, and it
+      // gives up on `unreadCounts === 0`. Called first, it was always reading
+      // the state from before this message arrived: in an already-open thread
+      // the count was still 0, so no POST was sent at all -- and then this line
+      // wrote the new count in, lighting a badge on the conversation the user
+      // was looking at and leaving the sender without a read receipt.
+      useChatStore.getState().updateConversation({ ...conversation });
 
       if (
         useChatStore.getState().activeConversationId === message.conversationId
       ) {
         useChatStore.getState().markAsSeen();
       }
-
-      useChatStore.getState().updateConversation(updatedConversation);
     });
 
     // lastMessage comes with the event but the conversation payload already
