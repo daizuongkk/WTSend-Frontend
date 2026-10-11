@@ -8,21 +8,6 @@ const api = axios.create({
   timeout: 600000,
 });
 
-let isRefreshing = false;
-let failedQueue: Array<{
-  resolve: (token: string | null) => void;
-  reject: (error: unknown) => void;
-}> = [];
-
-// Hàm để xử lý các request đang đợi token mới
-const processQueue = (error: unknown, token: string | null = null) => {
-  failedQueue.forEach((prom) => {
-    if (error) prom.reject(error);
-    else prom.resolve(token);
-  });
-  failedQueue = [];
-};
-
 api.interceptors.request.use((config) => {
   const accessToken = useAuthStore.getState().accessToken;
   if (accessToken && !config.url?.includes("/auth/")) {
@@ -31,16 +16,57 @@ api.interceptors.request.use((config) => {
   return config;
 });
 
+/** The refresh currently in flight, if there is one. */
+let inFlightRefresh: Promise<string> | null = null;
+
+/**
+ * Rotates the session, at most once at a time for the whole app.
+ *
+ * Every caller that needs a fresh access token comes through here: `initAuth`
+ * on load, this interceptor on a 401, the socket store on a reconnect. They
+ * each used to ask independently, and the refresh token rotates, so two of
+ * them in flight together presented the same cookie twice. The server cannot
+ * tell that from a stolen token — it revoked the whole token family, including
+ * the successor it had just issued — so one page load logged the user out for
+ * good, and React's double-invoked effects in development made that every
+ * single load.
+ *
+ * The shared promise also replaces the queue of requests that used to wait on
+ * a refresh: awaiting it *is* the queue.
+ */
+export function refreshAccessToken(): Promise<string> {
+  if (inFlightRefresh) return inFlightRefresh;
+
+  inFlightRefresh = api
+    // Deliberately not authService.refresh(): that module imports this one, so
+    // calling it from here would make the two circular. It is one request, and
+    // a cycle costs more than the duplication saves.
+    .post("/auth/refresh", {}, { withCredentials: true })
+    .then((res) => {
+      const accessToken: string = res.data.accessToken;
+      useAuthStore.getState().setAccessToken(accessToken);
+      api.defaults.headers.common["Authorization"] = `Bearer ${accessToken}`;
+      return accessToken;
+    })
+    .finally(() => {
+      inFlightRefresh = null;
+    });
+
+  return inFlightRefresh;
+}
+
 api.interceptors.response.use(
   (response) => response,
   async (error) => {
     const originalRequest = error.config;
 
-    // Nếu lỗi không phải 401 hoặc request là login/refresh thì bỏ qua
+    // Không phải 401, hoặc request này đã thử lại rồi, thì bỏ qua
     if (error.response?.status !== 401 || originalRequest._retry) {
       return Promise.reject(error);
     }
 
+    // A 401 from one of these is the session itself failing, so there is
+    // nothing to retry it with.
     if (
       originalRequest.url.includes("/auth/refresh") ||
       originalRequest.url.includes("/auth/login") ||
@@ -50,55 +76,18 @@ api.interceptors.response.use(
       return Promise.reject(error);
     }
 
-    if (isRefreshing) {
-      // Đang có một request khác đi refresh token, request này phải đợi
-      return new Promise((resolve, reject) => {
-        failedQueue.push({ resolve, reject });
-      })
-        .then((token) => {
-          originalRequest.headers.Authorization = `Bearer ${token}`;
-          // Marked before the replay. Without it, a queued request that 401s
-          // again re-entered this interceptor as a first-time failure and
-          // started another refresh -- so one dead token could set off a chain
-          // of them.
-          originalRequest._retry = true;
-          return api(originalRequest);
-        })
-        .catch((err) => Promise.reject(err));
-    }
-
+    // Marked before the replay: without it a request that 401s again re-enters
+    // this interceptor as a first-time failure and asks for another refresh, so
+    // one dead token could set off a chain of them.
     originalRequest._retry = true;
-    isRefreshing = true;
 
     try {
-      // Deliberately not authService.refresh(): that module imports this one, so
-      // calling it from here would make the two circular. It is one request, and
-      // a cycle costs more than the duplication saves.
-      const res = await api.post(
-        "/auth/refresh",
-        {},
-        { withCredentials: true },
-      );
-      const newAccessToken = res.data.accessToken;
-
-      // Lưu token mới vào Zustand
-      useAuthStore.getState().setAccessToken(newAccessToken);
-
-      // Cập nhật header mặc định
-      api.defaults.headers.common["Authorization"] = `Bearer ${newAccessToken}`;
-      originalRequest.headers.Authorization = `Bearer ${newAccessToken}`;
-
-      // Giải phóng hàng đợi
-      processQueue(null, newAccessToken);
-
-      // Thực hiện lại request ban đầu
+      const accessToken = await refreshAccessToken();
+      originalRequest.headers.Authorization = `Bearer ${accessToken}`;
       return api(originalRequest);
     } catch (refreshError) {
-      processQueue(refreshError, null);
       useAuthStore.getState().clearState();
       return Promise.reject(refreshError);
-    } finally {
-      isRefreshing = false;
     }
   },
 );

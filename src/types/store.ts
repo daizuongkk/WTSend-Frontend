@@ -19,6 +19,8 @@ export interface AuthState {
   fetchMe: () => Promise<void>;
 
   refresh: () => Promise<void>;
+  /** Clears the cached conversation list. For leaving an account, not for losing a session. */
+  forgetConversations: () => void;
 
   initAuth: () => Promise<void>;
 

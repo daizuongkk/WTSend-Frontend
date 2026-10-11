@@ -1,3 +1,4 @@
+import { refreshAccessToken } from "@/lib/axios";
 import { authService } from "@/services/authService";
 import type { AuthState } from "@/types/store";
 import axios from "axios";
@@ -14,6 +15,16 @@ export const useAuthStore = create<AuthState>()(
       loading: false,
       authInitialized: false,
       isLogingout: false,
+      /**
+       * Drops the session. It does NOT drop the cached conversation list.
+       *
+       * This runs on any refresh failure, and it used to wipe chat-storage with
+       * it -- which is the only copy the sidebar has, because nothing on a
+       * reload path refetches the list. So one transient failure emptied the
+       * sidebar for the rest of the session. Forgetting the conversations is
+       * what logout and login are for: a dead session is not the same event as
+       * a different person sitting down at the machine.
+       */
       clearState: () => {
         set({
           accessToken: null,
@@ -21,10 +32,14 @@ export const useAuthStore = create<AuthState>()(
           loading: false,
           authInitialized: true,
         });
-        useChatStore.getState().reset();
         localStorage.removeItem("auth-storage");
-        localStorage.removeItem("chat-storage");
         sessionStorage.clear();
+      },
+
+      /** Only for leaving the account, not for losing the session. */
+      forgetConversations: () => {
+        useChatStore.getState().reset();
+        localStorage.removeItem("chat-storage");
       },
 
       sendVerifyEmail: async () => {
@@ -66,6 +81,9 @@ export const useAuthStore = create<AuthState>()(
       login: async (email, password) => {
         try {
           get().clearState();
+          // A different person may be signing in; they must not see the last
+          // one's conversations while their own load.
+          get().forgetConversations();
           set({ loading: true });
 
           const { accessToken } = await authService.login(email, password);
@@ -147,6 +165,7 @@ export const useAuthStore = create<AuthState>()(
           set({ isLogingout: true });
           await authService.logout();
           get().clearState();
+          get().forgetConversations();
         } catch (error) {
           console.error("Lỗi xảy ra khi logout", error);
         } finally {
@@ -162,6 +181,11 @@ export const useAuthStore = create<AuthState>()(
         } catch (error) {
           console.error(error);
           set({ user: null, accessToken: null });
+          // Rethrown. Swallowing it meant refresh() resolved successfully
+          // having just blanked the token it had only moments ago obtained --
+          // a logout with no error anywhere, and a different bug wearing the
+          // same symptom.
+          throw error;
         } finally {
           set({ loading: false });
         }
@@ -170,11 +194,11 @@ export const useAuthStore = create<AuthState>()(
       refresh: async () => {
         try {
           set({ loading: true });
-          const { fetchMe } = get();
-          const accessToken = await authService.refresh();
-          get().setAccessToken(accessToken);
-
-          await fetchMe();
+          // Through the shared single-flight call, which already stores the
+          // token. Calling the service directly is what let this race the
+          // interceptor and the socket store with the same cookie.
+          await refreshAccessToken();
+          await get().fetchMe();
         } catch (error) {
           console.error(error);
           // Rethrown. useSocketStore awaits this and has a give-up branch for a
