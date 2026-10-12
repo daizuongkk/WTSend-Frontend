@@ -72,7 +72,6 @@ function App() {
     <>
       <Toaster richColors position="top-right" />
 
-
       <BrowserRouter>
         <Routes>
           <Route element={<PublicRoute />}>

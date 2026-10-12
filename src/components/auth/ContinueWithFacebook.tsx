@@ -54,17 +54,15 @@ const ContinueWithFacebook = ({ className }: Props) => {
       <TooltipProvider>
         <Tooltip>
           <TooltipTrigger asChild>
-            <span className="block w-full">
-              <GlassButton
-                variant="outline"
-                type="button"
-                disabled
-                className={buttonClass}
-              >
-                <FacebookIcon />
-                Continue with Facebook
-              </GlassButton>
-            </span>
+            <GlassButton
+              variant="outline"
+              type="button"
+              disabled
+              className={buttonClass}
+            >
+              <FacebookIcon />
+              Facebook
+            </GlassButton>
           </TooltipTrigger>
           <TooltipContent>Chưa cấu hình VITE_FACEBOOK_APP_ID</TooltipContent>
         </Tooltip>

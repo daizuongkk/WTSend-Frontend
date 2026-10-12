@@ -162,7 +162,7 @@ export function LoginForm({
               )}
             </GlassButton>
           </Field>
-          <FieldSeparator>Or</FieldSeparator>
+          <FieldSeparator></FieldSeparator>
           <Field className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div className="flex min-w-0 [&>div]:w-full [&_button]:w-full">
               <ContinueWithFacebook />
