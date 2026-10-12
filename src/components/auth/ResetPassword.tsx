@@ -101,7 +101,6 @@ export default function ResetPassword() {
               type="password"
               autoComplete="new-password"
               glowOnFocus
-              className="bg-white/5"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required
@@ -116,7 +115,6 @@ export default function ResetPassword() {
               type="password"
               autoComplete="new-password"
               glowOnFocus
-              className="bg-white/5"
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
               required

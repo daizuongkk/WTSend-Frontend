@@ -7,14 +7,16 @@ import {
 } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useAuthStore } from "@/stores/useAuthStore";
 import { useThemeStore } from "@/stores/useThemeStore";
 import { useUserStore } from "@/stores/useUserStore";
-import { Eye, EyeOff, Moon, Sun } from "lucide-react";
+import { Eye, EyeOff, Monitor, Moon, Sun } from "lucide-react";
+import type { ThemeMode } from "@/types/store";
 import { useState } from "react";
 
 const PreferencesForm = () => {
-  const { isDark, toggleTheme } = useThemeStore();
+  const { mode, setMode } = useThemeStore();
   const user = useAuthStore((state) => state.user);
   const setOnlineVisibility = useUserStore((state) => state.setOnlineVisibility);
 
@@ -45,26 +47,27 @@ const PreferencesForm = () => {
       </CardHeader>
 
       <CardContent className="space-y-6">
-        {/* Dark Mode */}
+        {/* Giao diện */}
         <div className="flex items-center justify-between">
           <div>
-            <Label htmlFor="theme-toggle" className="text-base font-medium">
-              Chế độ tối
-            </Label>
+            <Label className="text-base font-medium">Giao diện</Label>
             <p className="text-sm text-muted-foreground">
-              Chuyển đổi giữa giao diện sáng và tối
+              Sáng, tối hoặc theo cài đặt của máy
             </p>
           </div>
-          <div className="flex items-center gap-2">
-            <Sun className="h-4 w-4 text-muted-foreground" />
-            <Switch
-              id="theme-toggle"
-              checked={isDark}
-              onCheckedChange={toggleTheme}
-              className="data-[state=checked]:bg-primary-glow"
-            />
-            <Moon className="h-4 w-4 text-muted-foreground" />
-          </div>
+          <Tabs value={mode} onValueChange={(v) => setMode(v as ThemeMode)}>
+            <TabsList>
+              <TabsTrigger value="light" aria-label="Sáng" title="Sáng">
+                <Sun className="h-4 w-4" />
+              </TabsTrigger>
+              <TabsTrigger value="dark" aria-label="Tối" title="Tối">
+                <Moon className="h-4 w-4" />
+              </TabsTrigger>
+              <TabsTrigger value="system" aria-label="Theo hệ thống" title="Theo hệ thống">
+                <Monitor className="h-4 w-4" />
+              </TabsTrigger>
+            </TabsList>
+          </Tabs>
         </div>
 
         {/* Online Status */}

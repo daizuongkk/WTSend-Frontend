@@ -10,8 +10,15 @@ const DirectMessageList = () => {
     (convo) => convo.type === "DIRECT",
   );
 
+  if (directConversations.length === 0)
+    return (
+      <p className="px-2 py-3 text-sm text-muted-foreground">
+        Chưa có cuộc trò chuyện nào. Bấm + để kết bạn.
+      </p>
+    );
+
   return (
-    <div className="flex-1 overflow-y-auto p-2 space-y-2 ">
+    <div className="space-y-1.5">
       {directConversations.map((convo) => (
         <DirectMessageCard convo={convo} key={convo.id} />
       ))}

@@ -27,43 +27,43 @@ const ProfileCard = ({ user }: ProfileCardProps) => {
   // yourself.
   const isOnline = !!socket?.connected && user.showOnlineStatus;
   return (
-    <Card className="overflow-hidden p-0 h-52 bg-linear-to-r from-indigo-500 via-purple-500 bg-pink-500">
-      <CardContent className="mt-20 pb-8 flex flex-col sm:flex-row items-center sm:items-end gap-6">
+    <Card className="overflow-hidden border-0 bg-gradient-chat p-0">
+      <CardContent className="flex flex-col items-center gap-4 px-6 pt-8 pb-6 sm:flex-row sm:items-end sm:gap-6">
         <div className="relative">
           <UserAvatar
             type="profile"
             name={user.displayName}
             avatarUrl={previewUrl ?? user.avatarUrl ?? undefined}
-            className="ring-4 ring-white shadow-lg"
+            className="shadow-lg ring-4 ring-white/80"
           />
 
           <AvatarUploader />
         </div>
 
-        <div className="text-center sm:text-left flex-1">
-          <h1 className="text-2xl font-semibold tracking-tight text-white">
+        <div className="min-w-0 flex-1 text-center sm:text-left">
+          <h1 className="truncate text-2xl font-semibold tracking-tight text-white">
             {user.displayName}
           </h1>
-          <p className="text-white/70 text-sm mt-2 max-w-lg line-clamp-2">
+          <p className="mt-1 line-clamp-2 max-w-lg text-sm text-white/90">
             {bio}
           </p>
         </div>
 
         <Badge
           className={cn(
-            "flex items-center gap-1 capitalize",
+            "flex shrink-0 items-center gap-1.5 border-0",
             isOnline
-              ? "bg-green-100 text-green-700"
+              ? "bg-green-100 text-green-800"
               : "bg-slate-100 text-slate-700",
           )}
         >
           <div
             className={cn(
               "size-2 rounded-full",
-              isOnline ? "bg-green-500 animate-pulse" : "bg-slate-500",
+              isOnline ? "bg-green-600" : "bg-slate-500",
             )}
           ></div>
-          {isOnline ? "online" : "offline"}
+          {isOnline ? "Đang hoạt động" : "Ngoại tuyến"}
         </Badge>
       </CardContent>
     </Card>

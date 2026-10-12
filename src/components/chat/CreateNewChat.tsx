@@ -1,7 +1,6 @@
 import { useFriendStore } from "@/stores/useFriendStore";
 import { MessageCircle } from "lucide-react";
 import FriendListModal from "../create-new-chat/FriendListModal";
-import { Card } from "../ui/card";
 import { Dialog, DialogTrigger } from "../ui/dialog";
 
 const CreateNewChat = () => {
@@ -12,28 +11,22 @@ const CreateNewChat = () => {
   };
 
   return (
-    <div className="flex gap-2">
-      <Dialog>
-        <DialogTrigger asChild>
-          <Card
-            className="flex-1 p-3 glass-bg hover:shadow-soft transition-smooth cursor-pointer group/card active:scale-[0.98] transition-transform"
-            onClick={handleGetFriends}
-          >
-            <div className="flex items-center gap-4">
-              <div className="size-8 bg-gradient-chat rounded-full flex items-center justify-center group-hover/card:scale-110 transition-bounce">
-                <MessageCircle className="size-4 text-white" />
-              </div>
+    <Dialog>
+      <DialogTrigger asChild>
+        <button
+          type="button"
+          onClick={handleGetFriends}
+          className="flex w-full items-center gap-3 rounded-xl border bg-card px-3 py-2.5 text-left text-sm font-medium shadow-xs transition-[border-color,box-shadow] hover:border-primary/40 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring"
+        >
+          <span className="flex size-8 items-center justify-center rounded-full bg-gradient-chat">
+            <MessageCircle className="size-4 text-white" />
+          </span>
+          Gửi tin nhắn mới
+        </button>
+      </DialogTrigger>
 
-              <span className="text-sm font-medium capitalize">
-                gửi tin nhắn mới
-              </span>
-            </div>
-          </Card>
-        </DialogTrigger>
-
-        <FriendListModal />
-      </Dialog>
-    </div>
+      <FriendListModal />
+    </Dialog>
   );
 };
 

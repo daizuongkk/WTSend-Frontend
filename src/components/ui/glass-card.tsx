@@ -2,17 +2,13 @@ import * as React from "react";
 import { cn } from "@/lib/utils";
 
 interface GlassCardProps extends React.HTMLAttributes<HTMLDivElement> {
-  glowEffect?: boolean;
   children: React.ReactNode;
 }
 
 const GlassCard = React.forwardRef<HTMLDivElement, GlassCardProps>(
-  ({ className, glowEffect = true, children, ...props }, ref) => {
+  ({ className, children, ...props }, ref) => {
     return (
       <div className="relative">
-        {glowEffect && (
-          <div className="absolute -inset-1 rounded-2xl bg-linear-to-r from-white-500/30 via-white-500/30 to-white-500/30 blur-xl opacity-70 " />
-        )}
         <div ref={ref} className={cn(className)} {...props}>
           <div className="relative z-10">{children}</div>
         </div>
@@ -41,7 +37,7 @@ const GlassCardTitle = React.forwardRef<
   <h3
     ref={ref}
     className={cn(
-      "text-xl font-semibold text-white leading-none tracking-tight",
+      "text-xl font-semibold text-foreground leading-none tracking-tight",
       className,
     )}
     {...props}
@@ -53,7 +49,7 @@ const GlassCardDescription = React.forwardRef<
   HTMLParagraphElement,
   React.HTMLAttributes<HTMLParagraphElement>
 >(({ className, ...props }, ref) => (
-  <p ref={ref} className={cn("text-sm text-white/60", className)} {...props} />
+  <p ref={ref} className={cn("text-sm text-muted-foreground", className)} {...props} />
 ));
 GlassCardDescription.displayName = "GlassCardDescription";
 

@@ -26,11 +26,19 @@ const AvatarUploader = () => {
         size="icon"
         variant="secondary"
         onClick={handleClick}
-        className="absolute -bottom-2 -right-2 size-9 rounded-full shadow-md hover:scale-115 transition duration-300 hover:bg-background"
+        aria-label="Đổi ảnh đại diện"
+        title="Đổi ảnh đại diện"
+        className="absolute -right-1 -bottom-1 size-9 rounded-full border-2 border-background shadow-md hover:bg-accent"
       >
         <Camera className="size-4" />
       </Button>
-      <input type="file" hidden ref={fileInputRef} onChange={handleUpload} />
+      <input
+        type="file"
+        accept="image/jpeg,image/png,image/webp"
+        hidden
+        ref={fileInputRef}
+        onChange={handleUpload}
+      />
     </>
   );
 };

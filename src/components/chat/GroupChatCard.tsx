@@ -1,3 +1,4 @@
+import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/stores/useAuthStore";
 import { useChatStore } from "@/stores/useChatStore";
 import type { Conversation } from "@/types/chat";
@@ -39,17 +40,22 @@ const GroupChatCard = ({ convo }: { convo: Conversation }) => {
       unreadCounts={unreadCounts}
       leftSection={
         <>
+          <GroupChatAvatar participants={convo.participants} type="sidebar" />
           {unreadCounts > 0 && <UnreadCountBadge unreadCounts={unreadCounts} />}
-          <GroupChatAvatar participants={convo.participants} type="chat" />
         </>
       }
       subtitle={
-        <p className="text-sm truncate text-muted-foreground">
-          {lastMessage?.sender.id === user.id
-            ? "Bạn"
-            : lastMessage?.sender.displayName}
-          {lastMessage && ": "}
-          {lastMessage?.content}
+        <p
+          className={cn(
+            "text-sm truncate",
+            unreadCounts > 0
+              ? "font-medium text-foreground"
+              : "text-muted-foreground",
+          )}
+        >
+          {lastMessage
+            ? `${lastMessage.sender.id === user.id ? "Bạn" : lastMessage.sender.displayName}: ${lastMessage.content}`
+            : "Chưa có tin nhắn"}
         </p>
       }
     />

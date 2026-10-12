@@ -5,7 +5,6 @@ import { ImagePlus, Send } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "../ui/button";
-import { Input } from "../ui/input";
 import EmojiPicker from "./EmojiPicker";
 import {
   Tooltip,
@@ -42,14 +41,16 @@ const MessageInput = ({ selectedConvo }: { selectedConvo: Conversation }) => {
       setValue("");
     }
   };
-  const handleKeyPress = (e: React.KeyboardEvent) => {
-    if (e.key === "Enter") {
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+    // isComposing: bộ gõ tiếng Việt (IME) đang ghép chữ thì Enter là để chốt
+    // chữ, không phải để gửi. Shift+Enter xuống dòng.
+    if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
       e.preventDefault();
       sendMessage();
     }
   };
   return (
-    <div className="flex items-center gap-2 p-3 min-h-14 bg-background">
+    <div className="flex items-end gap-2 border-t bg-card px-3 py-3">
       {/* Media messages are not built yet. Disabled with a tooltip rather than
           left clickable, so nobody presses it and concludes sending is broken.
           The backend already stores Message.imgUrl and accepts a message with
@@ -62,44 +63,37 @@ const MessageInput = ({ selectedConvo }: { selectedConvo: Conversation }) => {
                 variant="ghost"
                 size="icon"
                 disabled
-                className="hover:bg-primary/10 transition-smooth"
+                aria-label="Gửi ảnh (sắp có)"
+                className="text-muted-foreground"
               >
-                <ImagePlus className="size-4" />
+                <ImagePlus className="size-5" />
               </Button>
             </span>
           </TooltipTrigger>
           <TooltipContent>Sắp có</TooltipContent>
         </Tooltip>
       </TooltipProvider>
-      <div className="flex-1 relative ">
-        <Input
-          onKeyDown={handleKeyPress}
+      <div className="flex min-w-0 flex-1 items-end rounded-2xl border border-input bg-background transition-[border-color,box-shadow] focus-within:border-ring focus-within:ring-[3px] focus-within:ring-ring/30">
+        <textarea
+          rows={1}
+          onKeyDown={handleKeyDown}
           value={value}
           onChange={(e) => setValue(e.target.value)}
           placeholder="Soạn tin nhắn..."
-          className="pr-20 h-9 bg-white border-border/50 focus:border-primary/50 transition-smooth resize-none"
+          aria-label="Nội dung tin nhắn"
+          // field-sizing-content: cao dần theo nội dung, tối đa ~6 dòng.
+          className="field-sizing-content max-h-36 min-h-9 flex-1 resize-none bg-transparent px-4 py-2 text-[15px] leading-5 text-foreground placeholder:text-muted-foreground focus:outline-none"
         />
-        <div className="absolute right-2 top-1/2 transform -translate-y-1/2 flex items-center gap-1">
-          <Button
-            asChild
-            variant="ghost"
-            size="icon"
-            className="size-8 hover:bg-primary/10 transition-smooth"
-          >
-            <div>
-              <EmojiPicker
-                onChange={(emoji: string) => setValue(`${value}${emoji}`)}
-              />
-            </div>
-          </Button>
-        </div>
+        <EmojiPicker onChange={(emoji) => setValue((v) => v + emoji)} />
       </div>
       <Button
         onClick={sendMessage}
-        className="bg-gradient-chat hover:shadow-glow transition-smooth hover:scale-105"
+        size="icon"
+        aria-label="Gửi"
+        className="shrink-0 rounded-full bg-gradient-chat text-white transition-opacity hover:opacity-90"
         disabled={!value.trim()}
       >
-        <Send className="size-4 text-white" />
+        <Send className="size-4" />
       </Button>
     </div>
   );

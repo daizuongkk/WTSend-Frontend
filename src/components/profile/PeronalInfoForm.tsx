@@ -141,7 +141,7 @@ const PersonalInfoForm = ({ userInfo }: Props) => {
                   type={type ?? "text"}
                   className={`glass-light border-border/30 block w-full ${
                     errors[key] ? "border-destructive/50" : ""
-                  } ${readOnly ? "cursor-not-allowed opacity-60" : ""} scheme-dark`} // color-scheme:dark giúp icon lịch hiển thị đẹp trên nền tối
+                  } ${readOnly ? "cursor-not-allowed bg-muted text-muted-foreground" : ""} dark:scheme-dark`}
                   readOnly={readOnly}
                   aria-readonly={readOnly}
                   {...register(key)}
@@ -169,12 +169,11 @@ const PersonalInfoForm = ({ userInfo }: Props) => {
               <p className="text-xs text-destructive">{errors.bio?.message}</p>
             )}
           </div>
-          <div className="flex flex-col ">
-            {" "}
+          <div className="flex justify-end">
             <Button
               type="submit"
               disabled={isSubmitting}
-              className=" w-full md:w-auto bg-gradient-primary hover:opacity-90 transition-all active:scale-95 duration-100"
+              className="w-full bg-gradient-primary text-white transition-opacity hover:opacity-90 md:w-auto"
             >
               {isSubmitting ? "Đang lưu..." : "Lưu thay đổi"}
             </Button>

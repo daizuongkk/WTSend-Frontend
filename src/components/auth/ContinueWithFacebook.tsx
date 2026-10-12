@@ -81,7 +81,7 @@ const ContinueWithFacebook = ({ className }: Props) => {
       className={buttonClass}
     >
       <FacebookIcon />
-      Continue with Facebook
+      Facebook
     </GlassButton>
   );
 };

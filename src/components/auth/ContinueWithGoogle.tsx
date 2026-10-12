@@ -63,7 +63,7 @@ const ContinueWithGoogle = ({ className }: Props) => {
           fill="currentColor"
         />
       </svg>
-      Continue with Google
+      Gmail
     </GlassButton>
   );
 };

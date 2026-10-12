@@ -70,9 +70,11 @@ const DirectMessageCard = ({ convo }: { convo: Conversation }) => {
               : "text-muted-foreground",
           )}
         >
-          {convo.lastMessage?.sender.id === user.id
-            ? `Bạn: ${lastMessage}`
-            : lastMessage}
+          {!convo.lastMessage
+            ? "Chưa có tin nhắn"
+            : convo.lastMessage.sender.id === user.id
+              ? `Bạn: ${lastMessage}`
+              : lastMessage}
         </p>
       }
     />

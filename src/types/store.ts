@@ -29,10 +29,13 @@ export interface AuthState {
   setUser: (user: User) => void;
 }
 
+export type ThemeMode = "light" | "dark" | "system";
+
 export interface ThemeState {
+  mode: ThemeMode;
+  // Suy ra từ mode (và hệ thống khi mode = "system"), không lưu.
   isDark: boolean;
-  toggleTheme: () => void;
-  setTheme: (dark: boolean) => void;
+  setMode: (mode: ThemeMode) => void;
 }
 
 export interface ChatState {

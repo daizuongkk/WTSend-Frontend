@@ -32,27 +32,25 @@ const SearchForm = ({
     <form onSubmit={onSubmit} className="space-y-4">
       <div className="space-y-2">
         <Label htmlFor="username" className="text-sm font-semibold">
-          {" "}
           Tìm bằng username
         </Label>
 
         <Input
           id="username"
-          placeholder="username..."
-          className="glass border-border/50 focus:border-primary/50 transition-smooth"
+          placeholder="Nhập username..."
+          autoComplete="off"
           {...register("username", {
             required: "Username không được bỏ trống",
           })}
         ></Input>
-        {errors.message && (
+        {errors.username && (
           <p className="error-message">{errors.username?.message}</p>
         )}
 
         {isFound === false && (
-          <span className="error-message">
-            Không tìm thấy
-            <span>@{searchedUsername}</span>
-          </span>
+          <p className="error-message">
+            Không tìm thấy <span className="font-medium">@{searchedUsername}</span>
+          </p>
         )}
       </div>
       <DialogFooter>
@@ -60,21 +58,22 @@ const SearchForm = ({
           <Button
             type="button"
             variant="outline"
-            className="flex glass hover:text-destructive"
             onClick={onCancel}
           >
-            Cancel
+            Huỷ
           </Button>
         </DialogClose>
         <Button
           type="submit"
           disabled={loading || !usernameValue?.trim()}
-          className="flex-1 gb-gradient-chat text-white hover:opacity/90 transation-smooth"
+          className="bg-gradient-chat text-white hover:opacity-90 transition-opacity"
         >
           {loading ? (
             <span>Đang tìm...</span>
           ) : (
-            <Search className=" size-4 mr-2" />
+            <>
+              <Search className="size-4" /> Tìm
+            </>
           )}
         </Button>
       </DialogFooter>

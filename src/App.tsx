@@ -12,13 +12,11 @@ import AuthPage from "./pages/AuthPage";
 import { useAuthStore } from "./stores/useAuthStore";
 import { useChatStore } from "./stores/useChatStore";
 import { useSocketStore } from "./stores/useSocketStore";
-import { useThemeStore } from "./stores/useThemeStore";
 import VerifyEmailRoute from "./components/auth/VerifyEmailRoute";
 
 function App() {
   const [showSplash, setShowSplash] = useState(true);
 
-  const { isDark, setTheme } = useThemeStore();
   const { accessToken, initAuth, authInitialized, user } = useAuthStore();
   const { connectSocket, disconnectSocket } = useSocketStore();
 
@@ -31,10 +29,6 @@ function App() {
 
     return () => clearTimeout(timer);
   }, [initAuth]);
-
-  useEffect(() => {
-    setTheme(isDark);
-  }, [isDark, setTheme]);
 
   // One boolean, not the token itself, and that is the whole point. With
   // accessToken in the dependency list, every rotation -- one every few

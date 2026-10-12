@@ -15,58 +15,67 @@ const ChatWindowHeader = ({ chat }: { chat?: Conversation }) => {
   const { onlineUsers } = useSocketStore();
   chat = chat ?? conversations?.find((c) => c.id === activeConversationId);
 
-  let otherUser;
   if (!chat) {
     return (
-      <header className="md:hidden sticky top-0 z-10 flex items-center gap-2 px-4 py-2 w-full">
-        <SidebarTrigger className="-ml-1 text-foreground" />
+      <header className="md:hidden sticky top-0 z-10 flex h-14 items-center gap-2 border-b px-3">
+        <SidebarTrigger className="text-foreground" />
       </header>
     );
   }
 
-  if (chat.type === "DIRECT") {
-    const otherUsers = chat.participants.filter((p) => p.userId !== user?.id);
-    otherUser = otherUsers.length > 0 ? otherUsers[0] : null;
+  const otherUser =
+    chat.type === "DIRECT"
+      ? chat.participants.find((p) => p.userId !== user?.id)
+      : undefined;
 
-    if (!user || !otherUser) return;
-  }
+  if (chat.type === "DIRECT" && (!user || !otherUser)) return;
+
+  const isOnline = !!otherUser && onlineUsers.includes(otherUser.userId);
+  const title =
+    chat.type === "DIRECT" ? otherUser?.displayName : chat.groupInfo?.name;
+  const subtitle =
+    chat.type === "DIRECT"
+      ? isOnline
+        ? "Đang hoạt động"
+        : "Ngoại tuyến"
+      : `${chat.participants.length} thành viên`;
+
   return (
-    <header className="sticky top-0 z-10 px-4 py-2 flex items-center bg-background">
-      <div className="flex items-center gap-2 w-full">
-        <SidebarTrigger className="-ml-1 text-muted-foreground" />
-        <Separator
-          orientation="vertical"
-          className="mr-2 data-[orientation=vertical]:h-4"
-        />
-        <div className="p-2 w-full flex items-center gap-3">
-          <div className="relative">
-            {chat.type === "DIRECT" ? (
-              <>
-                <UserAvatar
-                  type="sidebar"
-                  name={otherUser?.displayName || "AloneDog"}
-                  avatarUrl={otherUser?.avatarUrl || undefined}
-                />
-                <StatusBadge
-                  status={
-                    onlineUsers.includes(otherUser?.userId ?? "")
-                      ? "online"
-                      : "offline"
-                  }
-                />
-              </>
-            ) : (
-              <GroupChatAvatar
-                participants={chat.participants}
-                type="sidebar"
+    <header className="sticky top-0 z-10 flex h-16 shrink-0 items-center gap-2 border-b bg-background/95 px-3 backdrop-blur supports-[backdrop-filter]:bg-background/80">
+      <SidebarTrigger className="text-muted-foreground" />
+      <Separator
+        orientation="vertical"
+        className="mr-1 data-[orientation=vertical]:h-5"
+      />
+      <div className="flex min-w-0 items-center gap-3">
+        <div className="relative shrink-0">
+          {chat.type === "DIRECT" ? (
+            <>
+              <UserAvatar
+                type="chat"
+                name={otherUser?.displayName ?? ""}
+                avatarUrl={otherUser?.avatarUrl || undefined}
+                className="size-10"
               />
-            )}
-          </div>
-          <h2 className="font-semibold text-foreground">
-            {chat.type === "DIRECT"
-              ? otherUser?.displayName
-              : chat.groupInfo?.name}
+              <StatusBadge status={isOnline ? "online" : "offline"} />
+            </>
+          ) : (
+            <GroupChatAvatar participants={chat.participants} type="sidebar" />
+          )}
+        </div>
+        <div className="min-w-0">
+          <h2 className="truncate font-semibold leading-tight text-foreground">
+            {title}
           </h2>
+          <p
+            className={
+              isOnline
+                ? "text-xs text-green-700 dark:text-green-400"
+                : "text-xs text-muted-foreground"
+            }
+          >
+            {subtitle}
+          </p>
         </div>
       </div>
     </header>

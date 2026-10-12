@@ -8,7 +8,7 @@ import {
   DialogTrigger,
 } from "../ui/dialog";
 import { Button } from "../ui/button";
-import { User, UserPlus } from "lucide-react";
+import { Plus, UserPlus } from "lucide-react";
 import { useState } from "react";
 import { Label } from "../ui/label";
 import { Input } from "../ui/input";
@@ -68,30 +68,31 @@ const NewGroupChatModal = () => {
     <Dialog>
       <DialogTrigger asChild>
         <Button
-          variant={"ghost"}
+          variant="ghost"
+          size="icon-sm"
           onClick={handleGetFriends}
-          className="flex z-10 justify-center items-center size-5 rounded-full hover:bg-sidebar-accent transition cursor-pointer"
+          title="Tạo nhóm"
+          aria-label="Tạo nhóm"
+          className="size-7 text-muted-foreground hover:text-foreground"
         >
-          <User className="size-4" />
-          <span className="sr-only">Tạo nhóm</span>
+          <Plus className="size-4" />
         </Button>
       </DialogTrigger>
       <DialogContent
-        className="sm:max-w-106.25 border-none"
+        className="sm:max-w-md"
         aria-describedby={undefined}
       >
         <DialogHeader>
-          <DialogTitle className="capitalize">tạo nhóm chat mới</DialogTitle>
+          <DialogTitle>Tạo nhóm chat mới</DialogTitle>
         </DialogHeader>
         <form className="space-y-4 " onSubmit={handleSumit}>
           <div className="space-y-2">
             <Label htmlFor="groupName" className="text-sm font-semibold">
-              Tên Nhóm
+              Tên nhóm
             </Label>
             <Input
               id="groupName"
               placeholder="Nhập tên nhóm..."
-              className="glass border-border/50 focus:border-primary/50 transition-smooth"
               value={groupName}
               onChange={(e) => setGroupName(e.target.value)}
               required
@@ -125,13 +126,13 @@ const NewGroupChatModal = () => {
             <Button
               type="submit"
               disabled={loading}
-              className="flex-1 bg-gradient-chat text-white hover:opacity-90 transition-smooth"
+              className="w-full sm:w-auto bg-gradient-chat text-white hover:opacity-90 transition-opacity"
             >
               {loading ? (
                 <span>Đang tạo...</span>
               ) : (
                 <>
-                  <UserPlus className="size-4 mr-2" />
+                  <UserPlus className="size-4" />
                   Tạo nhóm
                 </>
               )}

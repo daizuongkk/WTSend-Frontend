@@ -1,20 +1,22 @@
+import { MessageCircle } from "lucide-react";
 import { SidebarInset } from "../ui/sidebar";
 import ChatWindowHeader from "./ChatWindowHeader";
 
 const ChatWelcomeScreen = () => {
   return (
-    <SidebarInset className="flex w-full h-full bg-transparent">
+    <SidebarInset className="flex h-full min-h-0 flex-1 flex-col overflow-hidden bg-card md:rounded-xl md:border md:shadow-sm">
       <ChatWindowHeader />
-      <div className="flex bg-primary-foreground rounded-2xl flex-1 items-center justify-center">
-        <div className="text-center">
-          <div className="size-24 mx-auto mb-6 bg-gradient-chat rounded-full flex items-center justify-center shadow-glow pulse-ring">
-            <span className="text-3xl">💬</span>
+      <div className="flex flex-1 items-center justify-center p-6">
+        <div className="max-w-sm text-center">
+          <div className="mx-auto mb-6 flex size-20 items-center justify-center rounded-full bg-gradient-chat shadow-glow">
+            <MessageCircle className="size-9 text-white" />
           </div>
-          <h2 className="text-2xl font-bold mb-2 bg-gradient-chat bg-clip-text text-transparent">
-            Chào mừng bạn đến với WTSend!
+          <h2 className="mb-2 text-2xl font-bold tracking-tight text-foreground">
+            Chào mừng đến với WTSend
           </h2>
           <p className="text-muted-foreground">
-            Chọn một cuộc hội thoại để bắt đầu chat!
+            Chọn một cuộc hội thoại ở bên trái, hoặc bấm “Gửi tin nhắn mới” để
+            bắt đầu.
           </p>
         </div>
       </div>

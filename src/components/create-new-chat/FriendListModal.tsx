@@ -6,7 +6,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from "../ui/dialog";
-import { Card } from "../ui/card";
 import UserAvatar from "../chat/UserAvatar";
 import { useChatStore } from "@/stores/useChatStore";
 
@@ -17,18 +16,18 @@ const FriendListModal = () => {
     await createConversation("DIRECT", "", [friendId]);
   };
   return (
-    <DialogContent className="glass max-w-md  " aria-describedby={undefined}>
+    <DialogContent className="sm:max-w-md" aria-describedby={undefined}>
       <DialogHeader>
-        <DialogTitle className="flex items-center gap-2 text-xl capitalize">
-          <MessageCircleMore className="size-5" />
-          bắt đầu hội thoại mới
+        <DialogTitle className="flex items-center gap-2">
+          <MessageCircleMore className="size-5 text-primary" />
+          Bắt đầu hội thoại mới
         </DialogTitle>
       </DialogHeader>
-      <div className="space-y-4">
-        <h1 className="text-sm font-semibold text-muted-foreground mb-3 uppercase tracking-wide">
-          danh sách bạn bè
-        </h1>
-        <div className="space-y-2 max-h-60 overflow-y-auto beautiful-scrollbar">
+      <div className="space-y-2">
+        <h2 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+          Danh sách bạn bè
+        </h2>
+        <div className="-mx-2 max-h-80 space-y-0.5 overflow-y-auto beautiful-scrollbar">
           {friends.length === 0 ? (
             <div className="text-center py-8  text-muted-foreground">
               <Users className="size-12 mx-auto mb-3 opacity-50" />
@@ -37,26 +36,26 @@ const FriendListModal = () => {
           ) : (
             friends.map((f) => (
               <DialogClose key={f.id} asChild>
-                <Card
+                <button
+                  type="button"
                   onClick={() => handleAddConversation(f.id)}
-                  className="p-3 cursor-pointer transition-smooth hover:shadow-soft glass hover:bg-muted/30 group/friendCard"
+                  className="flex w-full items-center gap-3 rounded-lg px-2 py-2 text-left transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
-                  <div className="flex items-center gap-3">
-                    <div className="relative">
-                      <UserAvatar
-                        type="sidebar"
-                        name={f.displayName}
-                        avatarUrl={f.avatarUrl}
-                      />
-                    </div>
-                    <div className="flex-1 min-w-0 flex flex-col">
-                      <h2 className="font-semibold text-sm truncate">
-                        {f.displayName}
-                      </h2>
-                      <span>@{f.username}</span>
-                    </div>
+                  <UserAvatar
+                    type="chat"
+                    name={f.displayName}
+                    avatarUrl={f.avatarUrl}
+                    className="size-10"
+                  />
+                  <div className="flex min-w-0 flex-1 flex-col">
+                    <span className="truncate text-sm font-medium">
+                      {f.displayName}
+                    </span>
+                    <span className="truncate text-xs text-muted-foreground">
+                      @{f.username}
+                    </span>
                   </div>
-                </Card>
+                </button>
               </DialogClose>
             ))
           )}

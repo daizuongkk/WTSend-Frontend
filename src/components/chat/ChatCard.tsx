@@ -1,7 +1,5 @@
 import React from "react";
-import { Card } from "../ui/card";
 import { cn, formatOnlineTime } from "@/lib/utils";
-import { MoreHorizontal } from "lucide-react";
 
 interface ChatCardProps {
   convoId: number;
@@ -24,44 +22,50 @@ const ChatCard = ({
   leftSection,
   subtitle,
 }: ChatCardProps) => {
+  const unread = !!unreadCounts && unreadCounts > 0;
+
   return (
-    <Card
-      key={convoId}
+    // Một nút thật: chọn được bằng bàn phím, có focus ring.
+    <button
+      type="button"
+      aria-current={isActive ? "true" : undefined}
       className={cn(
-        "border-none p-3 cursor-pointer transition-smooth glass-strong hover:bg-muted/30",
+        // Thẻ trắng có viền + bóng nhẹ trên nền sidebar tối hơn một bậc.
+        "flex w-full items-center gap-3 rounded-xl border bg-card px-2.5 py-2 text-left shadow-xs transition-[border-color,box-shadow,background-color]",
+        "hover:border-primary/40 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring",
         isActive &&
-          "ring-2 ring-primary/50 bg-linear-to-tr from-primary-glow/10 to-primary-foreground",
+          "border-primary bg-accent text-accent-foreground shadow-md ring-1 ring-primary/30",
       )}
       onClick={() => onSelect(convoId)}
     >
-      <div className="flex items-center gap-3">
-        <div className="relative">{leftSection}</div>
+      <div className="relative shrink-0">{leftSection}</div>
 
-        <div className="flex-1 min-w-0">
-          <div className="flex items-center justify-between mb-1">
-            <h3
+      <div className="min-w-0 flex-1">
+        <div className="flex items-baseline justify-between gap-2">
+          <h3
+            className={cn(
+              "truncate text-sm",
+              unread ? "font-semibold text-foreground" : "font-medium",
+            )}
+          >
+            {name}
+          </h3>
+
+          {timestamp && (
+            <span
               className={cn(
-                "font-semibold text-sm truncate",
-                unreadCounts && unreadCounts > 0 && "text-foreground",
+                "shrink-0 text-xs",
+                unread ? "font-medium text-primary" : "text-muted-foreground",
               )}
             >
-              {name}
-            </h3>
-
-            <span className="text-xs text-muted-foreground">
-              {timestamp ? formatOnlineTime(timestamp) : ""}
+              {formatOnlineTime(timestamp)}
             </span>
-          </div>
-
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-1 flex-1 min-w-0">
-              {subtitle}
-            </div>
-            <MoreHorizontal className="size-4 text-muted-foreground opacity-0 group-hover:opacity-100 hover:size-5 transition-smooth" />
-          </div>
+          )}
         </div>
+
+        <div className="mt-0.5 flex min-w-0 items-center gap-1">{subtitle}</div>
       </div>
-    </Card>
+    </button>
   );
 };
 

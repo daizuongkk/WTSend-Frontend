@@ -64,7 +64,7 @@ export default function ForgotPassword() {
           <>
             <GlassCardHeader className="space-y-2 text-center">
               <div className="mb-4 flex justify-center">
-                <div className="rounded-xl border border-white/10 bg-white/5 p-3 backdrop-blur-md">
+                <div className="rounded-xl border bg-muted/60 p-3">
                   <Mail className="h-6 w-6 text-primary" />
                 </div>
               </div>
@@ -97,7 +97,6 @@ export default function ForgotPassword() {
                     required
                     glowOnFocus
                     isLoading={isLoading}
-                    className="bg-white/5"
                   />
 
                   <p className="text-xs text-muted-foreground">
@@ -107,7 +106,7 @@ export default function ForgotPassword() {
 
                 <GlassButton
                   type="submit"
-                  variant="default"
+                  variant="primary"
                   className="w-full"
                   disabled={isLoading}
                 >
@@ -139,7 +138,7 @@ export default function ForgotPassword() {
           <>
             <GlassCardHeader className="space-y-2 text-center">
               <div className="mb-4 flex justify-center">
-                <div className="rounded-xl border border-white/10 bg-white/5 p-3 backdrop-blur-md">
+                <div className="rounded-xl border bg-muted/60 p-3">
                   <CheckCircle2 className="h-6 w-6 text-primary" />
                 </div>
               </div>
@@ -155,7 +154,7 @@ export default function ForgotPassword() {
             </GlassCardHeader>
 
             <GlassCardContent className="space-y-6">
-              <div className="rounded-xl border border-white/10 bg-white/3 p-4 backdrop-blur-md">
+              <div className="rounded-xl border bg-muted/60 p-4">
                 <p className="text-sm text-muted-foreground">
                   Vui lòng kiểm tra email và làm theo hướng dẫn để đặt lại mật
                   khẩu. Link sẽ hết hạn sau 24 giờ.
@@ -203,14 +202,14 @@ export default function ForgotPassword() {
                   onClick={sendResetEmail}
                 >
                   {isLoading ? (
-                    <div className="h-4 w-4 rounded-full border-2 border-white/30 border-t-white animate-spin" />
+                    <div className="h-4 w-4 rounded-full border-2 border-current/30 border-t-current animate-spin" />
                   ) : (
                     "Gửi lại email"
                   )}
                 </GlassButton>
               </div>
 
-              <p className="border-t border-white/10 pt-4 text-center text-xs text-muted-foreground">
+              <p className="border-t pt-4 text-center text-xs text-muted-foreground">
                 Vẫn cần hỗ trợ?{" "}
                 <a
                   href="#"

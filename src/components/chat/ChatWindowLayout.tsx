@@ -4,8 +4,8 @@ import { SidebarInset } from "../ui/sidebar";
 import ChatWelcomeScreen from "./ChatWelcomeScreen";
 import ChatWindowBody from "./ChatWindowBody";
 import ChatWindowHeader from "./ChatWindowHeader";
-import MessageInput from "./MessageInput";
 import ChatWindowSkeleton from "./ChatWindowSkeletion";
+import MessageInput from "./MessageInput";
 
 const ChatWindowLayout = () => {
   const {
@@ -33,15 +33,18 @@ const ChatWindowLayout = () => {
 
   if (!selectedConvo) return <ChatWelcomeScreen />;
   if (loading) return <ChatWindowSkeleton selectedConvo={selectedConvo} />;
-  return (
-    <SidebarInset className="flex flex-col h-full flex-1 overflow-hidden rounded-sm shadow-md">
-      <ChatWindowHeader chat={selectedConvo} />
-      <div className="flex-1 overflow-y-auto bg-primary-foreground">
-        <ChatWindowBody />
-      </div>
 
-      <MessageInput selectedConvo={selectedConvo} />
-    </SidebarInset>
+  return (
+    <>
+      <SidebarInset className="flex h-full min-h-0 flex-1 flex-col overflow-hidden bg-card md:rounded-xl md:border md:shadow-sm">
+        <ChatWindowHeader chat={selectedConvo} />
+        <div className="min-h-0 flex-1">
+          <ChatWindowBody />
+        </div>
+
+        <MessageInput selectedConvo={selectedConvo} />
+      </SidebarInset>
+    </>
   );
 };
 

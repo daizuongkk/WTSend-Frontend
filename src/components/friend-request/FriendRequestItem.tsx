@@ -19,15 +19,22 @@ const FriendRequestItem = ({
 
   if (!info) return;
   return (
-    <div className="flex items-center justify-between rounded-lg shadow-md border border-primary-foreground p-3">
-      <div className="flex items-center gap-3">
-        <UserAvatar type="sidebar" name={info.displayName} />
-        <div>
-          <p className="font-medium">{info.displayName}</p>
-          <p className="text-sm text-muted-foreground">@{info.username}</p>
+    <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border bg-card p-3">
+      <div className="flex min-w-0 items-center gap-3">
+        <UserAvatar
+          type="chat"
+          name={info.displayName}
+          avatarUrl={info.avatarUrl}
+          className="size-10"
+        />
+        <div className="min-w-0">
+          <p className="truncate text-sm font-medium">{info.displayName}</p>
+          <p className="truncate text-xs text-muted-foreground">
+            @{info.username}
+          </p>
         </div>
       </div>
-      {actions}
+      <div className="shrink-0">{actions}</div>
     </div>
   );
 };

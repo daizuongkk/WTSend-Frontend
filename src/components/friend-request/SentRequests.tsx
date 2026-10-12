@@ -6,15 +6,14 @@ const SentRequests = () => {
 
   if (!sentList || sentList.length === 0) {
     return (
-      <p className="text-sm text-muted-foreground">
+      <p className="py-8 text-center text-sm text-muted-foreground">
         Chưa có lời mời kết bạn được gửi!
       </p>
     );
   }
   return (
     <div
-      className="space-y-3 mt-4   max-h-[80vh]
-        overflow-y-auto"
+      className="space-y-2"
     >
       {sentList.map((req) => (
         <FriendRequestItem

@@ -82,7 +82,7 @@ const LoadingScreen = () => {
 
       {/* Progress */}
       <div className="relative w-56">
-        <div className="h-1 overflow-hidden rounded-full bg-white/10 backdrop-blur">
+        <div className="h-1 overflow-hidden rounded-full bg-muted">
           <div
             className="h-full rounded-full"
             style={{

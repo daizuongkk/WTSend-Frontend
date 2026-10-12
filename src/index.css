@@ -20,7 +20,7 @@
 
     --primary: 262 83% 48%;
     --primary-foreground: 0 0% 100%;
-    --primary-glow: 328 90% 62%;
+    --primary-glow: 300 70% 62%;
 
     --secondary: 268 55% 91%;
     --secondary-foreground: 262 65% 32%;
@@ -28,13 +28,13 @@
     --muted: 260 28% 93%;
     --muted-foreground: 256 16% 46%;
 
-    --accent: 328 85% 58%;
-    --accent-foreground: 0 0% 100%;
+    --accent: 262 60% 94%;
+    --accent-foreground: 262 65% 30%;
 
-    --chat-bubble-sent: 262 83% 48%;
+    --chat-bubble-sent: 262 83% 55%;
     --chat-bubble-sent-foreground: 0 0% 100%;
 
-    --chat-bubble-received: 252 60% 99%;
+    --chat-bubble-received: 255 40% 92%;
     --chat-bubble-received-foreground: 256 28% 14%;
 
     --online: 145 65% 38%;
@@ -46,7 +46,7 @@
     --info: 200 92% 44%;
     --info-foreground: 0 0% 100%;
 
-    --destructive: 0 82% 58%;
+    --destructive: 0 82% 50%;
     --destructive-foreground: 0 0% 100%;
 
     --border: 265 28% 83%;
@@ -64,8 +64,8 @@
     --glass-bg-subtle: rgba(255, 255, 255, 0.22);
     --glass-bg-dark: rgba(124, 58, 237, 0.06);
 
-    --glass-border: rgba(255, 255, 255, 0.56);
-    --glass-border-subtle: rgba(255, 255, 255, 0.28);
+    --glass-border: rgba(124, 58, 237, 0.18);
+    --glass-border-subtle: rgba(124, 58, 237, 0.12);
     --glass-border-dark: rgba(124, 58, 237, 0.12);
 
     --glass-blur-sm: blur(6px) saturate(135%);
@@ -97,15 +97,15 @@
 
     --gradient-primary: linear-gradient(
       135deg,
-      hsl(262, 83%, 48%) 0%,
-      hsl(328, 90%, 62%) 100%
+      hsl(262, 83%, 50%) 0%,
+      hsl(328, 85%, 46%) 100%
     );
 
     --gradient-chat: linear-gradient(
       135deg,
-      hsl(262, 83%, 52%) 0%,
-      hsl(310, 85%, 62%) 55%,
-      hsl(328, 90%, 65%) 100%
+      hsl(262, 83%, 50%) 0%,
+      hsl(300, 75%, 45%) 55%,
+      hsl(328, 85%, 46%) 100%
     );
 
     --gradient-accent: linear-gradient(
@@ -131,7 +131,7 @@
     --shadow-glow: var(--glow-purple);
     --shadow-bubble: var(--glass-shadow-sm);
 
-    --sidebar-background: 252 60% 99%;
+    --sidebar-background: 252 38% 94%;
     --sidebar-foreground: 256 20% 28%;
     --sidebar-primary: 262 83% 48%;
     --sidebar-primary-foreground: 0 0% 100%;
@@ -159,7 +159,7 @@
 
     --primary: 272 95% 72%;
     --primary-foreground: 250 22% 7%;
-    --primary-glow: 322 100% 72%;
+    --primary-glow: 299 100% 72%;
 
     --secondary: 265 22% 20%;
     --secondary-foreground: 272 85% 80%;
@@ -167,13 +167,13 @@
     --muted: 250 18% 15%;
     --muted-foreground: 252 18% 62%;
 
-    --accent: 322 100% 68%;
-    --accent-foreground: 250 22% 7%;
+    --accent: 265 22% 22%;
+    --accent-foreground: 272 85% 85%;
 
-    --chat-bubble-sent: 272 95% 68%;
+    --chat-bubble-sent: 272 95% 60%;
     --chat-bubble-sent-foreground: 0 0% 100%;
 
-    --chat-bubble-received: 250 20% 17%;
+    --chat-bubble-received: 250 18% 22%;
     --chat-bubble-received-foreground: 252 40% 92%;
 
     --online: 145 65% 52%;
@@ -226,17 +226,24 @@
       rgba(220, 200, 255, 0.06) 100%
     );
 
+    --glass-shimmer-clear: linear-gradient(
+      135deg,
+      rgba(255, 255, 255, 0.08) 0%,
+      /* Pure white highlight */ rgba(180, 140, 255, 0.005) 52%,
+      /* Near total transparency */ rgba(220, 200, 255, 0.04) 100%
+        /* Soft purple finish */
+    );
     --gradient-primary: linear-gradient(
       135deg,
-      hsl(272, 95%, 72%) 0%,
-      hsl(322, 100%, 72%) 100%
+      hsl(272, 70%, 52%) 0%,
+      hsl(322, 75%, 48%) 100%
     );
 
     --gradient-chat: linear-gradient(
       135deg,
-      hsl(272, 90%, 70%) 0%,
-      hsl(310, 95%, 68%) 55%,
-      hsl(322, 100%, 72%) 100%
+      hsl(272, 70%, 52%) 0%,
+      hsl(310, 70%, 46%) 55%,
+      hsl(322, 75%, 48%) 100%
     );
 
     --gradient-accent: linear-gradient(
@@ -262,7 +269,7 @@
     --shadow-glow: var(--glow-purple);
     --shadow-bubble: var(--glass-shadow-sm);
 
-    --sidebar-background: 250 22% 9%;
+    --sidebar-background: 250 24% 6%;
     --sidebar-foreground: 252 20% 88%;
     --sidebar-primary: 272 95% 72%;
     --sidebar-primary-foreground: 0 0% 100%;
@@ -302,7 +309,10 @@
     border-radius: inherit;
   }
 
-  .glass-subtle {
+  /* glass-bg, glass-light: tên cũ vẫn được dùng trong component. */
+  .glass-subtle,
+  .glass-bg,
+  .glass-light {
     background: var(--glass-bg-subtle);
     backdrop-filter: var(--glass-blur-sm);
     -webkit-backdrop-filter: var(--glass-blur-sm);
@@ -312,7 +322,9 @@
     overflow: hidden;
   }
 
-  .glass-subtle::before {
+  .glass-subtle::before,
+  .glass-bg::before,
+  .glass-light::before {
     content: "";
     position: absolute;
     inset: 0;
@@ -391,48 +403,17 @@
       var(--glass-shadow-md), var(--glass-inset-highlight), var(--glow-cyan);
   }
 
+  /* Nền đặc, không phủ shimmer trắng: chữ phải đọc được trên cả hai bong bóng. */
   .chat-bubble-sent {
-    background: linear-gradient(
-      135deg,
-      hsl(var(--chat-bubble-sent) / 0.88),
-      hsl(var(--primary-glow) / 0.76)
-    );
-    backdrop-filter: var(--glass-blur-sm);
-    -webkit-backdrop-filter: var(--glass-blur-sm);
+    background: hsl(var(--chat-bubble-sent));
     color: hsl(var(--chat-bubble-sent-foreground));
     border: 1px solid rgba(255, 255, 255, 0.2);
-    box-shadow: var(--glass-shadow-sm), var(--glass-inset-highlight);
-    position: relative;
-    overflow: hidden;
-  }
-
-  .chat-bubble-sent::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: var(--glass-shimmer);
-    pointer-events: none;
-    border-radius: inherit;
   }
 
   .chat-bubble-received {
-    background: var(--glass-bg-strong);
-    backdrop-filter: var(--glass-blur-sm);
-    -webkit-backdrop-filter: var(--glass-blur-sm);
+    background: hsl(var(--chat-bubble-received));
     color: hsl(var(--chat-bubble-received-foreground));
     border: 1px solid var(--glass-border-subtle);
-    box-shadow: var(--glass-shadow-sm), var(--glass-inset-highlight);
-    position: relative;
-    overflow: hidden;
-  }
-
-  .chat-bubble-received::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: var(--glass-shimmer);
-    pointer-events: none;
-    border-radius: inherit;
   }
 
   .status-online {
@@ -452,7 +433,7 @@
   }
 
   .success-message {
-    @apply text-sm text-emerald-500;
+    @apply text-sm text-emerald-700 dark:text-emerald-400;
   }
 
   .bg-gradient-primary {
@@ -557,31 +538,14 @@
   }
 }
 
-/* ── Sidebar CSS variable bridge ──────────────────────── */
-:root {
-  --sidebar: hsl(var(--sidebar-background, 0 0% 99%));
-  --sidebar-foreground: hsl(var(--sidebar-foreground));
-  --sidebar-primary: hsl(var(--sidebar-primary));
-  --sidebar-primary-foreground: hsl(var(--sidebar-primary-foreground));
-  --sidebar-accent: hsl(var(--sidebar-accent));
-  --sidebar-accent-foreground: hsl(var(--sidebar-accent-foreground));
-  --sidebar-border: hsl(var(--sidebar-border));
-  --sidebar-ring: hsl(var(--sidebar-ring));
-}
-
-.dark {
-  --sidebar: hsl(var(--sidebar-background, 240 18% 10%));
-}
-
-@theme inline {
-  --color-sidebar: var(--sidebar);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-ring: var(--sidebar-ring);
+/* Màu sidebar lấy từ tailwind.config.ts. Đã bỏ khối :root định nghĩa lại
+   --sidebar-* bằng chính nó (biến vòng, vô hiệu). */
+@media (prefers-reduced-motion: reduce) {
+  .glass-sweep::after,
+  .pulse-ring::before,
+  .message-bounce {
+    animation: none;
+  }
 }
 
 @layer base {

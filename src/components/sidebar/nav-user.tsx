@@ -44,19 +44,19 @@ export function NavUser({ user }: { user: User }) {
             <DropdownMenuTrigger asChild>
               <SidebarMenuButton
                 size="lg"
-                className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
+                className="border bg-card shadow-xs transition-[border-color,box-shadow] hover:border-primary/40 hover:bg-card hover:shadow-md data-[state=open]:border-primary data-[state=open]:bg-accent data-[state=open]:text-accent-foreground"
               >
                 <Avatar className="h-8 w-8 rounded-lg">
                   <AvatarImage src={user.avatarUrl} alt={user.displayName} />
                   <AvatarFallback className="rounded-lg">
-                    {user.displayName.charAt(0)}
+                    {user.displayName.charAt(0).toUpperCase()}
                   </AvatarFallback>
                 </Avatar>
                 <div className="grid flex-1 text-left text-sm leading-tight">
                   <span className="truncate font-semibold">
                     {user.displayName}
                   </span>
-                  <span className="truncate text-xs">{user.email}</span>
+                  <span className="truncate text-xs text-muted-foreground">{user.email}</span>
                 </div>
                 <ChevronsUpDown className="ml-auto size-4" />
               </SidebarMenuButton>
@@ -72,14 +72,14 @@ export function NavUser({ user }: { user: User }) {
                   <Avatar className="h-8 w-8 rounded-lg">
                     <AvatarImage src={user.avatarUrl} alt={user.displayName} />
                     <AvatarFallback className="rounded-lg">
-                      {user.displayName.charAt(0)}
+                      {user.displayName.charAt(0).toUpperCase()}
                     </AvatarFallback>
                   </Avatar>
                   <div className="grid flex-1 text-left text-sm leading-tight">
                     <span className="truncate font-semibold">
                       {user.displayName}
                     </span>
-                    <span className="truncate text-xs">{user.email}</span>
+                    <span className="truncate text-xs text-muted-foreground">{user.email}</span>
                   </div>
                 </div>
               </DropdownMenuLabel>
@@ -87,17 +87,15 @@ export function NavUser({ user }: { user: User }) {
               <DropdownMenuGroup>
                 <DropdownMenuItem
                   onClick={() => setProfileOpen(true)}
-                  className="hover:bg-primary-foreground hover:text-accent-foreground dark:hover:bg-input/50 dark:text-foreground"
                 >
-                  <UserIcon className="text-muted-foreground dark:group-focus:text-accent-foreground!" />
-                  Tài Khoản
+                  <UserIcon />
+                  Tài khoản
                 </DropdownMenuItem>
                 <DropdownMenuItem
                   onClick={() => setFriendRequestOpen(true)}
-                  className="hover:bg-primary-foreground hover:text-accent-foreground dark:hover:bg-input/50 dark:text-foreground"
                 >
-                  <Bell className="text-muted-foreground dark:group-focus:text-accent-foreground!" />
-                  Thông Báo
+                  <Bell />
+                  Lời mời kết bạn
                 </DropdownMenuItem>
               </DropdownMenuGroup>
               <DropdownMenuSeparator />
@@ -106,8 +104,8 @@ export function NavUser({ user }: { user: User }) {
                 variant="destructive"
                 onClick={handleSignOut}
               >
-                <LogOut className="text-destructive" />
-                Đăng Xuất
+                <LogOut />
+                Đăng xuất
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>

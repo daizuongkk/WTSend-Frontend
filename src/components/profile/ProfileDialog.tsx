@@ -49,7 +49,7 @@ const ProfileDialog = ({ open, setOpen }: ProfileDialogProps) => {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogContent
-        className="overflow-y-auto max-h-500 p-0 bg-transparent border-0 shadow-2xl"
+        className="max-h-[90vh] overflow-y-auto p-0 sm:max-w-2xl beautiful-scrollbar"
         aria-describedby={undefined}
         onPointerDownOutside={(e) => {
           if (isSaving) e.preventDefault();
@@ -59,36 +59,39 @@ const ProfileDialog = ({ open, setOpen }: ProfileDialogProps) => {
         }}
       >
         {isSaving && (
-          <div className="absolute inset-0 z-50 flex items-center justify-center bg-background/50 backdrop-blur-[1px]">
+          <div className="absolute inset-0 z-50 flex items-center justify-center bg-background/70 backdrop-blur-sm">
             <div className="flex flex-col items-center gap-2">
               <Loader2 className="animate-spin size-6 text-primary" />
-              <span className="text-xs font-medium">Đang lưu thông tin...</span>
+              <span className="text-sm font-medium text-foreground">Đang lưu thông tin...</span>
             </div>
           </div>
         )}
-        <div className="bg-gradient-glass">
-          <div className="max-w-4xl mx-auto p-4">
-            <DialogHeader className="mb-6">
-              <DialogTitle className="text-2xl font-bold text-foreground">
-                Profile & Settings
+        <div>
+          <div className="p-4 sm:p-6">
+            <DialogHeader className="mb-4">
+              <DialogTitle className="text-xl font-semibold text-foreground">
+                Hồ sơ & Cài đặt
               </DialogTitle>
             </DialogHeader>
 
             <ProfileCard user={user} />
 
-            <div className="my-4">
+            <div className="mt-4">
               {/* Custom Tab List */}
-              <div className="grid w-full grid-cols-3 glass-light rounded-lg p-1 mb-0">
+              <div role="tablist" className="grid w-full grid-cols-3 rounded-lg bg-muted p-1">
                 {TABS.map((tab) => (
                   <button
                     key={tab.value}
+                    type="button"
+                    role="tab"
+                    aria-selected={activeTab === tab.value}
                     onClick={() => handleTabChange(tab.value)}
                     className={`
-                      relative py-2 px-4 text-sm font-medium rounded-md
-                      transition-all duration-100 ease-in-out transition-smooth
+                      relative rounded-md px-3 py-1.5 text-sm font-medium
+                      transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring
                       ${
                         activeTab === tab.value
-                          ? "glass-strong text-foreground shadow-sm"
+                          ? "bg-background text-foreground shadow-sm"
                           : "text-muted-foreground hover:text-foreground"
                       }
                     `}
@@ -99,7 +102,7 @@ const ProfileDialog = ({ open, setOpen }: ProfileDialogProps) => {
               </div>
 
               {/* Fixed height container with overflow hidden */}
-              <div className="relative overflow-hidden rounded-b-lg min-h-145 ">
+              <div className="relative mt-3 min-h-145 overflow-hidden">
                 <div
                   key={activeTab}
                   style={{
@@ -107,7 +110,7 @@ const ProfileDialog = ({ open, setOpen }: ProfileDialogProps) => {
                       ? `slideIn${direction > 0 ? "Right" : "Left"} 0.3s ease forwards`
                       : undefined,
                   }}
-                  className="absolute inset-0 overflow-y-auto p-1 min-h-150"
+                  className="absolute inset-0 overflow-y-auto p-0.5 beautiful-scrollbar"
                 >
                   {activeTab === "personal" && (
                     <PersonalInfoForm userInfo={user} />

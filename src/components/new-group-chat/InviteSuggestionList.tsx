@@ -13,11 +13,12 @@ const InviteSuggestionList = ({
   if (filteredFriends.length === 0) return;
 
   return (
-    <div className="border rounded-lg mt-2 max-h-45 overflow-y-auto divide-y beautiful-scrollbar">
+    <div className="mt-2 max-h-48 overflow-y-auto rounded-lg border p-1 beautiful-scrollbar">
       {filteredFriends.map((friend) => (
-        <div
+        <button
+          type="button"
           key={friend.id}
-          className="flex items-center gap-3 p-2 cursor-pointer hover:bg-muted transition"
+          className="flex w-full items-center gap-3 rounded-md p-2 text-left transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           onClick={() => onSelect(friend)}
         >
           <UserAvatar
@@ -25,8 +26,10 @@ const InviteSuggestionList = ({
             name={friend.displayName}
             avatarUrl={friend.avatarUrl}
           />
-          <span className="font-medium">{friend.displayName}</span>
-        </div>
+          <span className="truncate text-sm font-medium">
+            {friend.displayName}
+          </span>
+        </button>
       ))}
     </div>
   );

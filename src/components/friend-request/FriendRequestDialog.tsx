@@ -34,12 +34,12 @@ const FriendRequestDialog = ({ open, setOpen }: FriendRequestDialogProps) => {
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogContent className="sm:max-w-lg min-h-200 max-h-[80vh] p-0 flex flex-col overflow-hidden">
+      <DialogContent className="sm:max-w-lg h-[min(36rem,85vh)] p-0 flex flex-col gap-0 overflow-hidden">
         <DialogHeader className="px-6 pt-6 shrink-0">
           <DialogTitle>Lời mời kết bạn</DialogTitle>
         </DialogHeader>
 
-        <Tabs value={tab} onValueChange={setTab} className="flex flex-col">
+        <Tabs value={tab} onValueChange={setTab} className="flex min-h-0 flex-1 flex-col">
           <div className="px-6 pt-4 shrink-0">
             <TabsList className="grid w-full grid-cols-2">
               <TabsTrigger value="received">Đã nhận</TabsTrigger>
@@ -47,7 +47,7 @@ const FriendRequestDialog = ({ open, setOpen }: FriendRequestDialogProps) => {
             </TabsList>
           </div>
 
-          <div className="px-6 py-4 overflow-y-auto">
+          <div className="min-h-0 flex-1 overflow-y-auto px-6 py-4 beautiful-scrollbar">
             <TabsContent value="received" className="mt-0">
               <ReceivedRequests />
             </TabsContent>

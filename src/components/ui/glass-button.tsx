@@ -42,7 +42,7 @@ const glassButtonVariants = cva(
         ),
 
         primary: cn(
-          "bg-gradient-primary text-primary-foreground",
+          "bg-gradient-primary text-white",
           "border border-white/15",
           "backdrop-blur-xl",
 

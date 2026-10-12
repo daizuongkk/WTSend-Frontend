@@ -3,7 +3,6 @@ import { useChatStore } from "@/stores/useChatStore";
 import type { Conversation, Message, Participant } from "@/types/chat";
 import { useMemo } from "react";
 import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
-import { Card } from "../ui/card";
 import { Tooltip, TooltipContent, TooltipTrigger } from "../ui/tooltip";
 import UserAvatar from "./UserAvatar";
 
@@ -55,14 +54,16 @@ const MessageItem = ({
     <>
       <div
         className={cn(
-          "flex gap-2  mt-1 mr-4",
+          "flex gap-2",
+          // Khoảng cách lớn giữa các cụm, nhỏ trong cùng một cụm người gửi.
+          isGroupBreak ? "mt-3" : "mt-0.5",
           message.isOwn ? "justify-end" : "justify-start",
           message.id === selectedConvo.lastMessage?.id && "message-bounce",
         )}
       >
         {/* avatar */}
         {!message.isOwn && (
-          <div className="w-8">
+          <div className="w-8 shrink-0">
             {isGroupBreak && (
               <UserAvatar
                 type="chat"
@@ -76,48 +77,43 @@ const MessageItem = ({
         {/* tin nhắn */}
         <div
           className={cn(
-            "flex flex-col space-y-1 w-full max-w-[50%]",
+            "flex min-w-0 max-w-[85%] flex-col gap-1 sm:max-w-[70%] lg:max-w-[60%]",
             message.isOwn ? "items-end" : "items-start",
           )}
         >
-          {!message.isOwn && (
-            <div className="">
-              {isGroupBreak && <p>{message.sender.displayName}</p>}
-            </div>
-          )}
+          {!message.isOwn &&
+            isGroupBreak &&
+            selectedConvo.type === "GROUP" && (
+              <p className="px-1 text-xs font-medium text-muted-foreground">
+                {message.sender.displayName}
+              </p>
+            )}
           <div
             className={cn(
-              "flex items-center gap-1.5 group",
+              "group flex min-w-0 max-w-full items-center gap-2",
               message.isOwn ? "flex-row-reverse" : "flex-row", // time nằm đúng phía
             )}
           >
-            <Card
+            <div
               className={cn(
-                " inline-block p-3  shadow-md border overflow-hidden",
+                // Viền, bo góc và đổ bóng giữ như thiết kế ban đầu.
+                "min-w-0 rounded-xl border px-3.5 py-2 shadow-md",
                 message.isOwn
-                  ? "chat-bubble-sent  self-end p-3 rounded-l-lg rounded-br-none"
-                  : "chat-bubble-recivied rounded-r-lg rounded-tl-none",
+                  ? "chat-bubble-sent text-chat-bubble-sent-fg rounded-l-lg rounded-br-none"
+                  : "chat-bubble-received text-chat-bubble-received-fg rounded-r-lg rounded-tl-none",
                 // Not yet acknowledged by the server, or rejected.
-                message.pending && "opacity-60",
-                message.failed && "opacity-60 ring-1 ring-destructive/60",
+                message.pending && "opacity-70",
+                message.failed && "ring-2 ring-destructive",
               )}
             >
-              <p
-                className="
-      text-lg
-      leading-relaxed
-      text-foreground
-      whitespace-pre-wrap
-      wrap-break-word
-      break-all
-    "
-              >
+              {/* break-words thay break-all: không cắt đôi từ giữa chừng. */}
+              <p className="whitespace-pre-wrap break-words text-[15px] leading-relaxed">
                 {message.content}
               </p>
-            </Card>
+            </div>
 
             {/* Tooltip thời gian — hiện khi hover */}
-            <span className="text-xs text-muted-foreground whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity duration-150">
+            <span className="shrink-0 whitespace-nowrap text-xs text-muted-foreground opacity-0 transition-opacity duration-150 group-hover:opacity-100">
               {formatMessageTime(new Date(message.createdAt))}
             </span>
           </div>
@@ -127,14 +123,14 @@ const MessageItem = ({
             <button
               type="button"
               onClick={() => retryMessage(message.conversationId, message.id)}
-              className="text-destructive mt-0.5 mr-1.5 self-end text-[10px] underline"
+              className="self-end rounded px-1 text-xs font-medium text-destructive underline-offset-2 hover:underline"
             >
-              Gửi lại
+              Gửi thất bại · Gửi lại
             </button>
           )}
           {message.isOwn && !message.pending && !message.failed &&
             (viewers.length > 0 ? (
-              <div className="flex -space-x-1 mt-0.5 justify-end mr-1.5">
+              <div className="flex justify-end -space-x-1 pr-1">
                 {viewers.map((viewer) => (
                   <Tooltip key={viewer.userId}>
                     <TooltipTrigger asChild>
@@ -142,14 +138,14 @@ const MessageItem = ({
                         <Avatar className="size-4 border border-background">
                           <AvatarImage src={viewer.avatarUrl ?? undefined} />
                           <AvatarFallback className="text-[8px]">
-                            {viewer.displayName.charAt(0)}
+                            {viewer.displayName.charAt(0).toUpperCase()}
                           </AvatarFallback>
                         </Avatar>
                       </div>
                     </TooltipTrigger>
                     <TooltipContent
                       side="left"
-                      className="bg-foreground opacity-50 border-none"
+                      className="border-none"
                     >
                       <p>
                         {viewer.displayName +
@@ -162,8 +158,8 @@ const MessageItem = ({
               </div>
             ) : (
               message.id === selectedConvo.lastMessage?.id && (
-                <span className="text-[10px] text-muted-foreground mt-0.5 pr-1.5">
-                  Đã gửi✔️
+                <span className="pr-1 text-[11px] text-muted-foreground">
+                  Đã gửi
                 </span>
               )
             ))}
@@ -171,9 +167,11 @@ const MessageItem = ({
       </div>
       {/* time */}
       {isShowTime && (
-        <span className="flex justify-center text-xs text-muted-foreground px-1 pt-2">
-          {formatMessageTime(new Date(message.createdAt))}
-        </span>
+        <div className="flex justify-center pt-4 pb-1">
+          <span className="rounded-full bg-muted px-3 py-0.5 text-xs font-medium text-muted-foreground">
+            {formatMessageTime(new Date(message.createdAt))}
+          </span>
+        </div>
       )}
     </>
   );

@@ -12,6 +12,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "../ui/dialog";
+import { Button } from "../ui/button";
 import SearchForm from "../add-friend-modal/SearchForm";
 import SendFriendRequestForm from "../add-friend-modal/SendFriendRequestForm";
 
@@ -85,15 +86,20 @@ const AddFriendModal = () => {
   return (
     <Dialog>
       <DialogTrigger asChild>
-        <div className="flex justify-center items-center size-5 rounded-full hover:bg-sidebar-accent cursor-pointer z-10">
-          <UserPlus className="size-4"></UserPlus>
-          <span className="sr-only">Kết Bạn</span>
-        </div>
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          title="Kết bạn"
+          aria-label="Kết bạn"
+          className="size-7 text-muted-foreground hover:text-foreground"
+        >
+          <UserPlus className="size-4" />
+        </Button>
       </DialogTrigger>
 
-      <DialogContent className="sm:max-w-106.25 border-none">
+      <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Kết Bạn</DialogTitle>
+          <DialogTitle>Kết bạn</DialogTitle>
         </DialogHeader>
 
         {!isFound && (

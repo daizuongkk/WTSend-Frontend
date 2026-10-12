@@ -1,6 +1,5 @@
 import { GalleryVerticalEnd } from "lucide-react";
 
-import { Button } from "@/components/ui/button";
 import {
   Field,
   FieldDescription,
@@ -8,7 +7,6 @@ import {
   FieldLabel,
   FieldSeparator,
 } from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/stores/useAuthStore";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -17,22 +15,21 @@ import { useForm } from "react-hook-form";
 import { Link, useNavigate } from "react-router";
 import { z } from "zod";
 import { AnimatedFieldError } from "../ui/animated-field-errors";
-import ContinueWithFacebook from "./ContinueWithFacebook";
-import GoogleAuth from "./ContinueWithGoogle";
-import { GlassInput } from "../ui/glass-input";
 import { GlassButton } from "../ui/glass-button";
+import { GlassInput } from "../ui/glass-input";
+import ContinueWithFacebook from "./ContinueWithFacebook";
 import ContinueWithGoogle from "./ContinueWithGoogle";
 
 const signUpSchema = z
   .object({
-    firstName: z.string().min(1, "Vui lòng nhập tên"),
-    lastName: z.string().min(1, "Vui lòng nhập họ"),
+    // firstName: z.string().min(1, "Vui lòng nhập tên"),
+    // lastName: z.string().min(1, "Vui lòng nhập họ"),
     email: z.email("Địa chỉ email không hợp lệ"),
-    username: z
-      .string()
-      .min(8, "Tên người dùng phải chứa ít nhất 8 ký tự")
-      .max(20, "Tên người dùng phải có tối đa 32 ký tự")
-      .regex(/^[a-zA-Z0-9_]+$/, "Tên người dùng chứa ký tự không hợp lệ"),
+    // username: z
+    //   .string()
+    //   .min(8, "Tên người dùng phải chứa ít nhất 8 ký tự")
+    //   .max(20, "Tên người dùng phải có tối đa 32 ký tự")
+    //   .regex(/^[a-zA-Z0-9_]+$/, "Tên người dùng chứa ký tự không hợp lệ"),
     password: z
       .string()
       .min(8, "Mật khẩu phải chứa ít nhất 8 ký tự")
@@ -67,11 +64,11 @@ export function SignupForm({
   });
 
   const onSubmit = async (data: SignUpFormValues) => {
-    const { username, password, email, firstName, lastName } = data;
+    const { password, email } = data;
 
     try {
-      await signUp(username, password, email, firstName, lastName);
-      navigate("/signin");
+      await signUp(email, password);
+      navigate("/login");
     } catch (e) {
       console.error(e);
     }
@@ -92,11 +89,11 @@ export function SignupForm({
             </a>
             <h1 className="text-xl font-bold">Welcome to WTSend.</h1>
             <FieldDescription>
-              Already have an account? <Link to="/signin">Sign in</Link>
+              Already have an account? <Link to="/login">Sign in</Link>
             </FieldDescription>
           </div>
           <Field className="grid gap-x-4 sm:grid-cols-2">
-            <Field>
+            {/* <Field>
               <FieldLabel htmlFor="firstname">First Name</FieldLabel>
               <GlassInput
                 id="firstname"
@@ -107,8 +104,8 @@ export function SignupForm({
                 isValid={!errors.firstName && dirtyFields.firstName}
               />
               <AnimatedFieldError message={errors.firstName?.message} />
-            </Field>
-            <Field>
+            </Field> */}
+            {/* <Field>
               <FieldLabel htmlFor="lastname">Last Name</FieldLabel>
               <GlassInput
                 id="lastname"
@@ -119,7 +116,7 @@ export function SignupForm({
                 isValid={!errors.lastName && dirtyFields.lastName}
               />
               <AnimatedFieldError message={errors.lastName?.message} />
-            </Field>
+            </Field> */}
           </Field>
           <Field>
             <FieldLabel htmlFor="email">Email</FieldLabel>
@@ -133,7 +130,7 @@ export function SignupForm({
             />
             <AnimatedFieldError message={errors.email?.message} />
           </Field>
-          <Field>
+          {/* <Field>
             <FieldLabel htmlFor="username">Username</FieldLabel>
             <GlassInput
               id="username"
@@ -145,7 +142,7 @@ export function SignupForm({
               isValid={!errors.username && dirtyFields.username}
             />{" "}
             <AnimatedFieldError message={errors.username?.message} />
-          </Field>
+          </Field> */}
           <Field>
             <FieldLabel htmlFor="password">Password</FieldLabel>
             <GlassInput

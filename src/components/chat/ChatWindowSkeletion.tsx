@@ -10,12 +10,12 @@ type Props = {
 
 const ChatWindowSkeleton = ({ selectedConvo }: Props) => {
   return (
-    <SidebarInset className="flex flex-col h-full flex-1 overflow-hidden rounded-sm shadow-md">
+    <SidebarInset className="flex h-full min-h-0 flex-1 flex-col overflow-hidden bg-card md:rounded-xl md:border md:shadow-sm">
       {/* Header */}
       <ChatWindowHeader />
 
       {/* Messages */}
-      <div className="flex-1 overflow-y-auto bg-primary-foreground p-4 space-y-4">
+      <div className="flex-1 overflow-y-auto bg-card p-4 space-y-4">
         {/* Left */}
         <div className="flex items-end gap-2">
           <Skeleton className="h-8 w-8 rounded-full" />

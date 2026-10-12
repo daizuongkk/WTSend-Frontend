@@ -80,15 +80,15 @@ const ChatWindowBody = () => {
 
   if (!messages?.length)
     return (
-      <div className="flex h-full items-center justify-center text-muted-foreground">
-        Gửi một tin nhắn để bắt đầu!
+      <div className="flex h-full items-center justify-center p-6 text-center text-sm text-muted-foreground">
+        Chưa có tin nhắn nào. Gửi lời chào để bắt đầu!
       </div>
     );
 
   return (
-    <div className="p-4 bg-primary-foreground h-full flex flex-col overflow-hidden">
+    <div className="flex h-full flex-col overflow-hidden">
       <div
-        className="flex flex-col-reverse overflow-y-auto overflow-x-hidden beautiful-scrollbar gap-1"
+        className="flex min-h-0 flex-1 flex-col-reverse overflow-y-auto overflow-x-hidden px-3 py-4 md:px-6 beautiful-scrollbar"
         id="scrollableDiv"
         ref={containerRef}
         onScroll={handleScrollSave}
@@ -101,7 +101,7 @@ const ChatWindowBody = () => {
           inverse={true}
           scrollableTarget="scrollableDiv"
           loader={
-            <div className="flex justify-center items-center w-full">
+            <div className="flex w-full items-center justify-center py-2">
               <Spinner className="size-6 text-primary" />
             </div>
           }
