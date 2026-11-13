@@ -67,7 +67,10 @@ export const useChatStore = create<ChatState>()(
           set({ convoLoading: true });
           await new Promise((r) => setTimeout(r, 500));
           const conversations = await chatService.fetchConversations();
-          set({ conversations: [...conversations].sort(byRecency), convoLoading: false });
+          set({
+            conversations: [...conversations].sort(byRecency),
+            convoLoading: false,
+          });
         } catch (err) {
           console.error(err);
           toast.error("Không tải được danh sách trò chuyện.");
@@ -137,12 +140,12 @@ export const useChatStore = create<ChatState>()(
         }
       },
 
-      sendDirectMessage: async (recipientId, content, imgUrl) => {
+      sendDirectMessage: async (recipientId, content, media) => {
         const conversationId = get().activeConversationId;
         const optimistic = get().addOptimisticMessage(
           conversationId,
           content,
-          imgUrl,
+          media,
           recipientId,
         );
 
@@ -150,7 +153,7 @@ export const useChatStore = create<ChatState>()(
           const saved = await chatService.sendDirectMessage(
             recipientId,
             conversationId || undefined,
-            imgUrl,
+            media,
             content,
           );
           get().settleOptimisticMessage(conversationId, optimistic, saved);
@@ -161,11 +164,11 @@ export const useChatStore = create<ChatState>()(
         }
       },
 
-      sendGroupMessage: async (conversationId, content, imgUrl) => {
+      sendGroupMessage: async (conversationId, content, media) => {
         const optimistic = get().addOptimisticMessage(
           conversationId,
           content,
-          imgUrl,
+          media,
           null,
         );
 
@@ -173,7 +176,7 @@ export const useChatStore = create<ChatState>()(
           const saved = await chatService.sendGroupMessage(
             conversationId,
             content,
-            imgUrl,
+            media,
           );
           get().settleOptimisticMessage(conversationId, optimistic, saved);
         } catch (error) {
@@ -187,7 +190,7 @@ export const useChatStore = create<ChatState>()(
       // echo arrives. Before this, a sender saw nothing until the round trip
       // completed -- and nothing at all if the socket had dropped while the
       // POST still succeeded.
-      addOptimisticMessage: (conversationId, content, imgUrl, recipientId) => {
+      addOptimisticMessage: (conversationId, content, media, recipientId) => {
         const { user } = useAuthStore.getState();
         // No conversation yet (the very first message to a friend), so there is
         // no thread to show it in. The POST still goes through.
@@ -203,7 +206,7 @@ export const useChatStore = create<ChatState>()(
             avatarUrl: user.avatarUrl,
           },
           content: content ?? null,
-          imgUrl: imgUrl ?? null,
+          media: media ?? null,
           createdAt: new Date().toISOString(),
           isOwn: true,
           pending: true,
@@ -303,13 +306,13 @@ export const useChatStore = create<ChatState>()(
           await get().sendDirectMessage(
             failed.retryRecipientId,
             failed.content ?? "",
-            failed.imgUrl ?? undefined,
+            failed.media ?? undefined,
           );
         } else {
           await get().sendGroupMessage(
             conversationId,
             failed.content ?? "",
-            failed.imgUrl ?? undefined,
+            failed.media ?? undefined,
           );
         }
       },
@@ -362,9 +365,7 @@ export const useChatStore = create<ChatState>()(
 
             // A pending or failed send has no server row yet, so it would be
             // dropped by a merge keyed on stored ids.
-            const localOnly = bucket.items.filter(
-              (m) => m.pending || m.failed,
-            );
+            const localOnly = bucket.items.filter((m) => m.pending || m.failed);
 
             const merged = [...byId.values()]
               .filter((m) => !m.pending && !m.failed)
@@ -531,7 +532,10 @@ export const useChatStore = create<ChatState>()(
             .getState()
             .socket?.emit("join-conversation", conversation.id);
         } catch (error) {
-          console.error("Lỗi xảy ra khi gọi createConversation trong store", error);
+          console.error(
+            "Lỗi xảy ra khi gọi createConversation trong store",
+            error,
+          );
           toast.error("Không tạo được cuộc trò chuyện.");
         } finally {
           set({ loading: false });

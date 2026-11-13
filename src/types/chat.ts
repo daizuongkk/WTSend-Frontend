@@ -58,8 +58,8 @@ export interface Message {
     avatarUrl?: string | null;
   };
   content: string | null;
-  imgUrl?: string | null;
   updatedAt?: string | null;
+  media?: Media | null;
   createdAt: string;
   isOwn?: boolean;
   isLastSeen?: boolean;
@@ -72,4 +72,9 @@ export interface Message {
   // Kept on the message so a failed send can be retried without the component
   // having to re-derive who it was addressed to.
   retryRecipientId?: string | null;
+}
+
+export interface Media {
+  id: string;
+  messageId: number;
 }

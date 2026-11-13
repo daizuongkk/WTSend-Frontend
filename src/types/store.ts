@@ -1,5 +1,5 @@
 import { type Socket } from "socket.io-client";
-import type { Conversation, Message } from "./chat";
+import type { Conversation, Media, Message } from "./chat";
 import type { Friend, FriendRequest, User, UserSummary } from "./user";
 export interface AuthState {
   accessToken: string | null;
@@ -60,13 +60,13 @@ export interface ChatState {
   sendDirectMessage: (
     recipientId: string,
     content: string,
-    imgUrl?: string,
+    media?: Media,
   ) => Promise<void>;
 
   sendGroupMessage: (
     conversationId: number,
     content: string,
-    imgUrl?: string,
+    media?: Media,
   ) => Promise<void>;
 
   addMessage: (message: Message) => Promise<void>;
@@ -76,7 +76,7 @@ export interface ChatState {
   addOptimisticMessage: (
     conversationId: number | null,
     content: string,
-    imgUrl: string | undefined,
+    media: Media | undefined,
     recipientId: string | null,
   ) => number | null;
   settleOptimisticMessage: (

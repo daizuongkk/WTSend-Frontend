@@ -34,7 +34,7 @@ export const useSocketStore = create<SocketState>((set, get) => ({
 
     set({ socket });
 
-    socket.on("connect", () => {
+    socket.on("connect", async () => {
       console.log("Đã kết nối với socket");
       // A connection that worked restores the full retry budget.
       retryCount = 0;
@@ -44,8 +44,8 @@ export const useSocketStore = create<SocketState>((set, get) => ({
       // are re-read: the open thread's messages, and the conversation list,
       // whose last-message line and unread badges are otherwise frozen at
       // whatever storage rehydrated.
-      useChatStore.getState().refreshActiveConversation();
-      useChatStore.getState().fetchConversations();
+      await useChatStore.getState().refreshActiveConversation();
+      await useChatStore.getState().fetchConversations();
     });
     // Snapshot, sent once to this socket when it connects.
     socket.on("online-users", (userIds: string[]) => {
@@ -57,18 +57,22 @@ export const useSocketStore = create<SocketState>((set, get) => ({
     socket.on(
       "presence-changed",
       ({ userId, online }: { userId: string; online: boolean }) => {
-        set((state) => ({
-          onlineUsers: online
-            ? state.onlineUsers.includes(userId)
-              ? state.onlineUsers
-              : [...state.onlineUsers, userId]
-            : state.onlineUsers.filter((id) => id !== userId),
-        }));
+        set((state) => {
+          let onlineUsers = state.onlineUsers;
+
+          if (online && !state.onlineUsers.includes(userId)) {
+            onlineUsers = [...state.onlineUsers, userId];
+          } else if (!online) {
+            onlineUsers = state.onlineUsers.filter((id) => id !== userId);
+          }
+
+          return { onlineUsers };
+        });
       },
     );
 
-    socket.on("new-message", ({ message, conversation }) => {
-      useChatStore.getState().addMessage(message);
+    socket.on("new-message", async ({ message, conversation }) => {
+      await useChatStore.getState().addMessage(message);
 
       // Applied BEFORE markAsSeen, and the order is load-bearing. markAsSeen
       // reads the store to decide whether there is anything to mark, and it
@@ -82,7 +86,7 @@ export const useSocketStore = create<SocketState>((set, get) => ({
       if (
         useChatStore.getState().activeConversationId === message.conversationId
       ) {
-        useChatStore.getState().markAsSeen();
+        await useChatStore.getState().markAsSeen();
       }
     });
 
@@ -91,6 +95,11 @@ export const useSocketStore = create<SocketState>((set, get) => ({
     socket.on("read-message", ({ conversation }) => {
       useChatStore.getState().updateConversation(conversation);
     });
+
+    socket.on("accepted-friend", ({ conversation }) => {
+      useChatStore.getState().updateConversation(conversation);
+    });
+
     const reconnectWithAFreshToken = async (reason: string) => {
       if (reconnecting) return;
 
@@ -131,18 +140,18 @@ export const useSocketStore = create<SocketState>((set, get) => ({
       }
     };
 
-    socket.on("connect_error", (err) => {
+    socket.on("connect_error", async (err) => {
       console.error(err);
-      reconnectWithAFreshToken("connect_error");
+      await reconnectWithAFreshToken("connect_error");
     });
 
     // The server closes the socket when the access token that opened it
     // expires, and socket.io does NOT retry a disconnect the server initiated.
     // Without this the app went quiet after five minutes, still looking
     // connected, until the page was reloaded.
-    socket.on("disconnect", (reason) => {
+    socket.on("disconnect", async (reason) => {
       if (reason !== "io server disconnect") return;
-      reconnectWithAFreshToken(reason);
+      await reconnectWithAFreshToken(reason);
     });
     socket.on("new-group", (conversation) => {
       useChatStore.getState().addConvo(conversation);

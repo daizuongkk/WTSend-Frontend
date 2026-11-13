@@ -1,5 +1,5 @@
 import api from "@/lib/axios";
-import type { Conversation, Message } from "@/types/chat";
+import type { Conversation, Media, Message } from "@/types/chat";
 
 interface FetchMessageProps {
   messages: Message[];
@@ -30,13 +30,13 @@ export const chatService = {
   async sendDirectMessage(
     recipientId: string,
     conversationId?: number,
-    imgUrl?: string,
+    media?: Media,
     content: string = "",
   ) {
     const res = await api.post<Message>("/messages/direct", {
       recipientId,
       content,
-      imgUrl,
+      media,
       conversationId,
     });
     // The stored message, id included. It used to read res.data.message, which
@@ -49,11 +49,11 @@ export const chatService = {
   async sendGroupMessage(
     conversationId: number,
     content: string,
-    imgUrl?: string,
+    media?: Media,
   ) {
     const res = await api.post<Message>("/messages/group", {
       content,
-      imgUrl,
+      media,
       conversationId,
     });
     return res.data;
