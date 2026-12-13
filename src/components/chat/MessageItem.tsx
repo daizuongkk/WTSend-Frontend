@@ -1,10 +1,11 @@
 import { cn, formatMessageTime, formatSeenTime } from "@/lib/utils";
 import { useChatStore } from "@/stores/useChatStore";
-import type { Conversation, Message, Participant } from "@/types/chat";
+import type { Conversation, Participant } from "@/types/chat";
 import { useMemo } from "react";
 import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
 import { Tooltip, TooltipContent, TooltipTrigger } from "../ui/tooltip";
 import UserAvatar from "./UserAvatar";
+import type { Message } from "@/types/message.types";
 
 interface MessageItemProps {
   message: Message;
@@ -81,25 +82,22 @@ const MessageItem = ({
             message.isOwn ? "items-end" : "items-start",
           )}
         >
-          {!message.isOwn &&
-            isGroupBreak &&
-            selectedConvo.type === "GROUP" && (
-              <p className="px-1 text-xs font-medium text-muted-foreground">
-                {message.sender.displayName}
-              </p>
-            )}
+          {!message.isOwn && isGroupBreak && selectedConvo.type === "GROUP" && (
+            <p className="px-1 text-xs font-medium text-muted-foreground">
+              {message.sender.displayName}
+            </p>
+          )}
           <div
             className={cn(
               "group flex min-w-0 max-w-full items-center gap-2",
-              message.isOwn ? "flex-row-reverse" : "flex-row", // time nằm đúng phía
+              message.isOwn ? "flex-row-reverse" : "flex-row",
             )}
           >
             <div
               className={cn(
-                // Viền, bo góc và đổ bóng giữ như thiết kế ban đầu.
                 "min-w-0 rounded-xl border px-3.5 py-2 shadow-md",
                 message.isOwn
-                  ? "chat-bubble-sent text-chat-bubble-sent-fg rounded-l-lg rounded-br-none"
+                  ? "chat-bubble-sent text-chat-bubble-sent-fg rounded-l-lg rounded-br-none "
                   : "chat-bubble-received text-chat-bubble-received-fg rounded-r-lg rounded-tl-none",
                 // Not yet acknowledged by the server, or rejected.
                 message.pending && "opacity-70",
@@ -107,7 +105,7 @@ const MessageItem = ({
               )}
             >
               {/* break-words thay break-all: không cắt đôi từ giữa chừng. */}
-              <p className="whitespace-pre-wrap break-words text-[15px] leading-relaxed">
+              <p className="whitespace-pre-wrap wrap-break-word text-[15px] leading-relaxed">
                 {message.content}
               </p>
             </div>
@@ -125,10 +123,22 @@ const MessageItem = ({
               onClick={() => retryMessage(message.conversationId, message.id)}
               className="self-end rounded px-1 text-xs font-medium text-destructive underline-offset-2 hover:underline"
             >
-              Gửi thất bại · Gửi lại
+              Gửi lại
             </button>
           )}
-          {message.isOwn && !message.pending && !message.failed &&
+
+          {message.media?.thumbnailUrl && (
+            <div className="rounded">
+              <img
+                className="rounded-md"
+                src={message.media?.thumbnailUrl}
+                alt={message.media.id}
+              />
+            </div>
+          )}
+          {message.isOwn &&
+            !message.pending &&
+            !message.failed &&
             (viewers.length > 0 ? (
               <div className="flex justify-end -space-x-1 pr-1">
                 {viewers.map((viewer) => (
@@ -143,10 +153,7 @@ const MessageItem = ({
                         </Avatar>
                       </div>
                     </TooltipTrigger>
-                    <TooltipContent
-                      side="left"
-                      className="border-none"
-                    >
+                    <TooltipContent side="left" className="border-none">
                       <p>
                         {viewer.displayName +
                           " " +

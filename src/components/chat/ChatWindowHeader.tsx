@@ -60,7 +60,11 @@ const ChatWindowHeader = ({ chat }: { chat?: Conversation }) => {
               <StatusBadge status={isOnline ? "online" : "offline"} />
             </>
           ) : (
-            <GroupChatAvatar participants={chat.participants} type="sidebar" />
+            <GroupChatAvatar
+              participants={chat.participants}
+              type="chat"
+              groupInfo={chat.groupInfo}
+            />
           )}
         </div>
         <div className="min-w-0">

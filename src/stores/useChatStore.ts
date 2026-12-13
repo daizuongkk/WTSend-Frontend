@@ -1,11 +1,16 @@
 import { chatService } from "@/services/chatService";
-import type { Conversation, Message } from "@/types/chat";
+import type { Conversation } from "@/types/chat";
 import type { ChatState } from "@/types/store";
 import { toast } from "sonner";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { useAuthStore } from "./useAuthStore";
 import { useSocketStore } from "./useSocketStore";
+import type {
+  AddOptimisticMessageParams,
+  Message,
+} from "@/types/message.types";
+import type { SendDirectMessageParams } from "../types/message.types";
 
 // Placeholder ids for messages that exist only on this client. Negative so they
 // can never collide with a server id, which is what makes "replace the
@@ -140,37 +145,51 @@ export const useChatStore = create<ChatState>()(
         }
       },
 
-      sendDirectMessage: async (recipientId, content, media) => {
+      sendDirectMessage: async ({
+        clientMessageId = crypto.randomUUID().toString(),
+        type,
+        recipientId,
+        media,
+        content,
+      }: SendDirectMessageParams) => {
         const conversationId = get().activeConversationId;
-        const optimistic = get().addOptimisticMessage(
-          conversationId,
-          content,
-          media,
-          recipientId,
-        );
+        const optimistic = get().addOptimisticMessage({
+          clientMessageId: clientMessageId,
+          conversationId: conversationId,
+          type: type,
+          content: content,
+          media: media,
+          recipientId: recipientId,
+        });
 
         try {
           const saved = await chatService.sendDirectMessage(
-            recipientId,
-            conversationId || undefined,
-            media,
-            content,
+            {
+              clientMessageId: clientMessageId,
+              recipientId: recipientId,
+              type: type,
+              media: media,
+              content: content,
+            },
+            // recipientId,
+            // conversationId || undefined,
+            // media,
+            // content,
           );
           get().settleOptimisticMessage(conversationId, optimistic, saved);
         } catch (error) {
           console.error("lỗi xảy ra khi gửi direct message", error);
           get().failOptimisticMessage(conversationId, optimistic);
-          toast.error("Không gửi được tin nhắn. Bấm để thử lại.");
         }
       },
 
       sendGroupMessage: async (conversationId, content, media) => {
-        const optimistic = get().addOptimisticMessage(
-          conversationId,
-          content,
-          media,
-          null,
-        );
+        // const optimistic = get().addOptimisticMessage(
+        //   conversationId,
+        //   content,
+        //   media,
+        //   null,
+        // );
 
         try {
           const saved = await chatService.sendGroupMessage(
@@ -178,11 +197,10 @@ export const useChatStore = create<ChatState>()(
             content,
             media,
           );
-          get().settleOptimisticMessage(conversationId, optimistic, saved);
+          // get().settleOptimisticMessage(conversationId, optimistic, saved);
         } catch (error) {
           console.error("Lỗi xảy ra khi gửi group message", error);
-          get().failOptimisticMessage(conversationId, optimistic);
-          toast.error("Không gửi được tin nhắn. Bấm để thử lại.");
+          // get().failOptimisticMessage(conversationId, optimistic);
         }
       },
 
@@ -190,23 +208,33 @@ export const useChatStore = create<ChatState>()(
       // echo arrives. Before this, a sender saw nothing until the round trip
       // completed -- and nothing at all if the socket had dropped while the
       // POST still succeeded.
-      addOptimisticMessage: (conversationId, content, media, recipientId) => {
+      addOptimisticMessage: ({
+        clientMessageId,
+        type,
+        content,
+        media,
+        conversationId,
+        recipientId,
+      }: AddOptimisticMessageParams) => {
         const { user } = useAuthStore.getState();
         // No conversation yet (the very first message to a friend), so there is
         // no thread to show it in. The POST still goes through.
         if (!conversationId || !user) return null;
 
         const id = nextOptimisticId();
+
         const optimistic: Message = {
-          id,
-          conversationId,
+          id: id,
+          clientId: clientMessageId,
+          type: type,
+          conversationId: conversationId,
           sender: {
             id: user.id,
             displayName: user.displayName,
             avatarUrl: user.avatarUrl,
           },
           content: content ?? null,
-          media: media ?? null,
+          media: media,
           createdAt: new Date().toISOString(),
           isOwn: true,
           pending: true,
@@ -304,12 +332,22 @@ export const useChatStore = create<ChatState>()(
 
         if (failed.retryRecipientId) {
           await get().sendDirectMessage(
-            failed.retryRecipientId,
-            failed.content ?? "",
-            failed.media ?? undefined,
+            {
+              clientMessageId: failed.clientId,
+              type: failed.type,
+              content: failed.content,
+              conversationId: failed.conversationId,
+              recipientId: failed.retryRecipientId,
+              media: failed.media,
+            },
+            // failed.clientId,
+            // failed.retryRecipientId,
+            // failed.content ?? "",
+            // failed.media ?? undefined,
           );
         } else {
           await get().sendGroupMessage(
+            // failed.clientId,
             conversationId,
             failed.content ?? "",
             failed.media ?? undefined,

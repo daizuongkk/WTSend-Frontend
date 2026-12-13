@@ -1,3 +1,12 @@
+import type { LastMessage } from "./message.types";
+
+export const ConversationType = {
+  DIRECT: "DIRECT",
+  GROUP: "GROUP",
+} as const;
+export type ConversationType =
+  (typeof ConversationType)[keyof typeof ConversationType];
+
 export interface Participant {
   id: number;
   userId: string;
@@ -17,24 +26,14 @@ export interface SeenUser {
 
 export interface GroupInfo {
   name: string;
+  avatarUrl: string;
   createdBy: string;
   creatorId: string;
 }
 
-export interface LastMessage {
-  id: number;
-  content: string;
-  createdAt: string;
-  sender: {
-    id: string;
-    displayName: string;
-    avatarUrl?: string | null;
-  };
-}
-
 export interface Conversation {
   id: number;
-  type: "DIRECT" | "GROUP";
+  type: ConversationType;
   groupInfo: GroupInfo;
   participants: Participant[];
   lastMessageAt: string;
@@ -47,34 +46,4 @@ export interface Conversation {
 
 export interface ConversationResponse {
   conversations: Conversation[];
-}
-
-export interface Message {
-  id: number;
-  conversationId: number;
-  sender: {
-    id: string;
-    displayName: string;
-    avatarUrl?: string | null;
-  };
-  content: string | null;
-  updatedAt?: string | null;
-  media?: Media | null;
-  createdAt: string;
-  isOwn?: boolean;
-  isLastSeen?: boolean;
-
-  // Client-only, set on an optimistic message and never sent to the API. A
-  // pending message carries a negative placeholder id; the stored row replaces
-  // it once the POST returns.
-  pending?: boolean;
-  failed?: boolean;
-  // Kept on the message so a failed send can be retried without the component
-  // having to re-derive who it was addressed to.
-  retryRecipientId?: string | null;
-}
-
-export interface Media {
-  id: string;
-  messageId: number;
 }

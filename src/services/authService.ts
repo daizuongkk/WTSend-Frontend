@@ -3,7 +3,7 @@ import api from "@/lib/axios";
 export const authService = {
   register: async (email: string, password: string) => {
     const res = await api.post(
-      "auth/register",
+      "/auth/register",
       {
         email,
         password,
@@ -39,9 +39,6 @@ export const authService = {
     return res.data;
   },
 
-  // An OAuth2 authorization code, not an ID token: ContinueWithGoogle uses
-  // flow: "auth-code". The API field was called credential, which is the name
-  // Google Identity Services gives the ID token in its other flow.
   googleLogin: async (code: string) => {
     const res = await api.post("/auth/google", { code });
     return res.data;
@@ -71,5 +68,4 @@ export const authService = {
     const res = await api.get("/users/me", { withCredentials: true });
     return res.data;
   },
-
 };

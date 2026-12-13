@@ -3,8 +3,8 @@ import { useAuthStore } from "@/stores/useAuthStore";
 import { useChatStore } from "@/stores/useChatStore";
 import type { Conversation } from "@/types/chat";
 import ChatCard from "./ChatCard";
-import UnreadCountBadge from "./UnreadCountBadge";
 import GroupChatAvatar from "./GroupChatAvatar";
+import UnreadCountBadge from "./UnreadCountBadge";
 
 const GroupChatCard = ({ convo }: { convo: Conversation }) => {
   const { user } = useAuthStore();
@@ -40,7 +40,11 @@ const GroupChatCard = ({ convo }: { convo: Conversation }) => {
       unreadCounts={unreadCounts}
       leftSection={
         <>
-          <GroupChatAvatar participants={convo.participants} type="sidebar" />
+          <GroupChatAvatar
+            participants={convo.participants}
+            type="sidebar"
+            groupInfo={convo.groupInfo}
+          />
           {unreadCounts > 0 && <UnreadCountBadge unreadCounts={unreadCounts} />}
         </>
       }

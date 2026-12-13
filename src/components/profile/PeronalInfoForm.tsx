@@ -29,7 +29,7 @@ const personalInfoSchema = z.object({
     .string()
     .trim()
     .optional()
-    .refine((phone) => !phone || /^[0-9]{10,15}$/.test(phone), {
+    .refine((phone) => !phone || /^\d{10,15}$/.test(phone), {
       message: "Số điện thoại không hợp lệ",
     }),
 
@@ -68,13 +68,10 @@ type EditableField = {
 const PERSONAL_FIELDS: EditableField[] = [
   { key: "displayName", label: "Tên hiển thị" },
   { key: "username", label: "Tên người dùng" },
-  // Shown so you can see which address the account uses, but not editable:
-  // the API has no email field on update. Changing it reset email verification,
-  // which put long-standing accounts in scope for the 24h deletion of
-  // unverified registrations, and let anyone move onto an address they do not own.
+
   { key: "email", label: "Email", type: "email", readOnly: true },
   { key: "phone", label: "Số điện thoại" },
-  { key: "birthday", label: "Ngày sinh", type: "date" }, // Thêm field ngày sinh
+  { key: "birthday", label: "Ngày sinh", type: "date" },
 ];
 
 type Props = {

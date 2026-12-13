@@ -1,5 +1,10 @@
 import api from "@/lib/axios";
-import type { Conversation, Media, Message } from "@/types/chat";
+import type { Conversation } from "@/types/chat";
+import type {
+  Media,
+  Message,
+  SendDirectMessageParams,
+} from "@/types/message.types";
 
 interface FetchMessageProps {
   messages: Message[];
@@ -28,16 +33,28 @@ export const chatService = {
   },
 
   async sendDirectMessage(
-    recipientId: string,
-    conversationId?: number,
-    media?: Media,
-    content: string = "",
+    {
+      clientMessageId,
+      type,
+      recipientId,
+      conversationId,
+      media,
+      content,
+    }: SendDirectMessageParams,
+    // clientMessageId: string,
+    // type: string,
+    // recipientId: string,
+    // conversationId?: number,
+    // media?: Media,
+    // content: string = "",
   ) {
     const res = await api.post<Message>("/messages/direct", {
-      recipientId,
-      content,
-      media,
-      conversationId,
+      clientMessageId: clientMessageId,
+      type: type,
+      recipientId: recipientId,
+      content: content,
+      media: media,
+      conversationId: conversationId,
     });
     // The stored message, id included. It used to read res.data.message, which
     // never existed -- the endpoint returned a plain string.

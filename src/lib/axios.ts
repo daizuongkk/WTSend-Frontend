@@ -10,9 +10,14 @@ const api = axios.create({
 
 api.interceptors.request.use((config) => {
   const accessToken = useAuthStore.getState().accessToken;
-  if (accessToken && !config.url?.includes("/auth/")) {
-    config.headers.Authorization = `Bearer ${accessToken}`;
+  const isAuthRequest = config.url?.includes("/auth/");
+
+  if (!accessToken || isAuthRequest) {
+    config.headers.delete("Authorization");
+    return config;
   }
+
+  config.headers.set("Authorization", `Bearer ${accessToken}`);
   return config;
 });
 
@@ -62,7 +67,7 @@ api.interceptors.response.use(
 
     // Không phải 401, hoặc request này đã thử lại rồi, thì bỏ qua
     if (error.response?.status !== 401 || originalRequest._retry) {
-      return Promise.reject(error);
+      throw error;
     }
 
     // A 401 from one of these is the session itself failing, so there is
@@ -73,7 +78,7 @@ api.interceptors.response.use(
       originalRequest.url.includes("/auth/register")
     ) {
       useAuthStore.getState().clearState();
-      return Promise.reject(error);
+      throw error;
     }
 
     // Marked before the replay: without it a request that 401s again re-enters
@@ -87,7 +92,8 @@ api.interceptors.response.use(
       return api(originalRequest);
     } catch (refreshError) {
       useAuthStore.getState().clearState();
-      return Promise.reject(refreshError);
+      console.log(refreshError);
+      throw refreshError;
     }
   },
 );

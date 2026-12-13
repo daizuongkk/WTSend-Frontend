@@ -1,6 +1,12 @@
 import { type Socket } from "socket.io-client";
-import type { Conversation, Media, Message } from "./chat";
+import type { Conversation } from "./chat";
 import type { Friend, FriendRequest, User, UserSummary } from "./user";
+import type {
+  AddOptimisticMessageParams,
+  Media,
+  Message,
+  SendDirectMessageParams,
+} from "./message.types";
 export interface AuthState {
   accessToken: string | null;
   user: User | null;
@@ -57,13 +63,10 @@ export interface ChatState {
   setActiveConversation: (id: number | null) => void;
   fetchConversations: () => Promise<void>;
   fetchMessages: (conversationId?: number) => Promise<void>;
-  sendDirectMessage: (
-    recipientId: string,
-    content: string,
-    media?: Media,
-  ) => Promise<void>;
+  sendDirectMessage: (request: SendDirectMessageParams) => Promise<void>;
 
   sendGroupMessage: (
+    // clientMessageId: string,
     conversationId: number,
     content: string,
     media?: Media,
@@ -73,12 +76,7 @@ export interface ChatState {
 
   // Optimistic send. addOptimisticMessage returns the placeholder id, or null
   // when there is no conversation to show it in yet.
-  addOptimisticMessage: (
-    conversationId: number | null,
-    content: string,
-    media: Media | undefined,
-    recipientId: string | null,
-  ) => number | null;
+  addOptimisticMessage: (params: AddOptimisticMessageParams) => number | null;
   settleOptimisticMessage: (
     conversationId: number | null,
     optimisticId: number | null,
