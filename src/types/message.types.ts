@@ -1,6 +1,6 @@
 export interface Message {
   id: number;
-  clientId: string;
+  clientId?: string;
   type: MessageType;
   conversationId: number;
   sender: {
@@ -49,8 +49,16 @@ export interface SendDirectMessageParams {
   content?: string | null;
 }
 
+export interface SendGroupMessageParams {
+  clientMessageId?: string;
+  type: MessageType;
+  conversationId: number | null;
+  media?: Media;
+  content?: string | null;
+}
+
 export interface AddOptimisticMessageParams {
-  clientMessageId: string;
+  clientMessageId?: string;
   type: MessageType;
   content?: string | null;
   media?: Media;

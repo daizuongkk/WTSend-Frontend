@@ -9,6 +9,7 @@ import { useSocketStore } from "./useSocketStore";
 import type {
   AddOptimisticMessageParams,
   Message,
+  SendGroupMessageParams,
 } from "@/types/message.types";
 import type { SendDirectMessageParams } from "../types/message.types";
 
@@ -183,21 +184,30 @@ export const useChatStore = create<ChatState>()(
         }
       },
 
-      sendGroupMessage: async (conversationId, content, media) => {
-        // const optimistic = get().addOptimisticMessage(
-        //   conversationId,
-        //   content,
-        //   media,
-        //   null,
-        // );
+      sendGroupMessage: async ({
+        clientMessageId,
+        type,
+        conversationId,
+        content,
+        media,
+      }: SendGroupMessageParams) => {
+        const optimistic = get().addOptimisticMessage({
+          clientMessageId: clientMessageId,
+          type: type,
+          conversationId: conversationId,
+          content: content,
+          media: media,
+        });
 
         try {
-          const saved = await chatService.sendGroupMessage(
-            conversationId,
-            content,
-            media,
-          );
-          // get().settleOptimisticMessage(conversationId, optimistic, saved);
+          const saved = await chatService.sendGroupMessage({
+            clientMessageId: clientMessageId,
+            type: type,
+            conversationId: conversationId,
+            content: content,
+            media: media,
+          });
+          get().settleOptimisticMessage(conversationId, optimistic, saved);
         } catch (error) {
           console.error("Lỗi xảy ra khi gửi group message", error);
           // get().failOptimisticMessage(conversationId, optimistic);
@@ -347,10 +357,17 @@ export const useChatStore = create<ChatState>()(
           );
         } else {
           await get().sendGroupMessage(
+            {
+              clientMessageId: failed.clientId,
+              type: failed.type,
+              content: failed.content,
+              conversationId: failed.conversationId,
+              media: failed.media,
+            },
             // failed.clientId,
-            conversationId,
-            failed.content ?? "",
-            failed.media ?? undefined,
+            // conversationId,
+            // failed.content ?? "",
+            // failed.media ?? undefined,
           );
         }
       },

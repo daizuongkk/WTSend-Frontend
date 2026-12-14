@@ -1,12 +1,12 @@
 import { type Socket } from "socket.io-client";
-import type { Conversation } from "./chat";
-import type { Friend, FriendRequest, User, UserSummary } from "./user";
+import type { Conversation, ConversationType } from "./chat";
 import type {
   AddOptimisticMessageParams,
-  Media,
   Message,
   SendDirectMessageParams,
+  SendGroupMessageParams,
 } from "./message.types";
+import type { Friend, FriendRequest, User, UserSummary } from "./user";
 export interface AuthState {
   accessToken: string | null;
   user: User | null;
@@ -63,14 +63,9 @@ export interface ChatState {
   setActiveConversation: (id: number | null) => void;
   fetchConversations: () => Promise<void>;
   fetchMessages: (conversationId?: number) => Promise<void>;
-  sendDirectMessage: (request: SendDirectMessageParams) => Promise<void>;
+  sendDirectMessage: (params: SendDirectMessageParams) => Promise<void>;
 
-  sendGroupMessage: (
-    // clientMessageId: string,
-    conversationId: number,
-    content: string,
-    media?: Media,
-  ) => Promise<void>;
+  sendGroupMessage: (params: SendGroupMessageParams) => Promise<void>;
 
   addMessage: (message: Message) => Promise<void>;
 
@@ -97,7 +92,7 @@ export interface ChatState {
   markAsSeen: () => Promise<void>;
   addConvo: (convo: Conversation) => void;
   createConversation: (
-    type: "GROUP" | "DIRECT",
+    type: ConversationType,
     name: string,
     memberIds: string[],
   ) => Promise<void>;

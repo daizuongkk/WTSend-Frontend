@@ -1,10 +1,7 @@
 import api from "@/lib/axios";
-import type { Conversation } from "@/types/chat";
-import type {
-  Media,
-  Message,
-  SendDirectMessageParams,
-} from "@/types/message.types";
+import type { Conversation, ConversationType } from "@/types/chat";
+import type { Message, SendDirectMessageParams } from "@/types/message.types";
+import type { SendGroupMessageParams } from "../types/message.types";
 
 interface FetchMessageProps {
   messages: Message[];
@@ -32,22 +29,14 @@ export const chatService = {
     };
   },
 
-  async sendDirectMessage(
-    {
-      clientMessageId,
-      type,
-      recipientId,
-      conversationId,
-      media,
-      content,
-    }: SendDirectMessageParams,
-    // clientMessageId: string,
-    // type: string,
-    // recipientId: string,
-    // conversationId?: number,
-    // media?: Media,
-    // content: string = "",
-  ) {
+  async sendDirectMessage({
+    clientMessageId,
+    type,
+    recipientId,
+    conversationId,
+    media,
+    content,
+  }: SendDirectMessageParams) {
     const res = await api.post<Message>("/messages/direct", {
       clientMessageId: clientMessageId,
       type: type,
@@ -63,12 +52,16 @@ export const chatService = {
   // Parameter order matches ChatState.sendGroupMessage. It used to be
   // (conversationId, imgUrl, content), and the store passed content first --
   // the two swaps cancelled out only because MessageInput pre-swapped as well.
-  async sendGroupMessage(
-    conversationId: number,
-    content: string,
-    media?: Media,
-  ) {
+  async sendGroupMessage({
+    clientMessageId,
+    type,
+    conversationId,
+    content,
+    media,
+  }: SendGroupMessageParams) {
     const res = await api.post<Message>("/messages/group", {
+      clientMessageId,
+      type,
       content,
       media,
       conversationId,
@@ -82,7 +75,7 @@ export const chatService = {
   },
 
   async createConversation(
-    type: "DIRECT" | "GROUP",
+    type: ConversationType,
     name: string,
     memberIds: string[],
   ) {
