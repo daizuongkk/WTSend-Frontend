@@ -2,8 +2,6 @@ import api from "@/lib/axios";
 
 export const friendService = {
   async searchByUsername(username: string) {
-    // Encoded: a username with a & or a # was cut off or changed the query
-    // string, and the search then looked for something the user never typed.
     const res = await api.get(
       `/users/search?username=${encodeURIComponent(username)}`,
     );
@@ -18,10 +16,6 @@ export const friendService = {
     return res.data;
   },
 
-  // None of these three catch. They used to, which made every one of them
-  // return undefined on failure instead of throwing -- so the store could not
-  // tell a refused accept from an accepted one, and removed the request from
-  // the list either way. The user was left believing they had a new friend.
   async getAllFriendRequests() {
     const res = await api.get("/friend-requests");
     const { sent, received } = res.data;

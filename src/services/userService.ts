@@ -13,15 +13,13 @@ export const userService = {
   },
 
   changePassword: async (currentPassword: string, newPassword: string) => {
-    const res = await api.put("users/password", { currentPassword, newPassword });
+    const res = await api.put("users/password", {
+      currentPassword,
+      newPassword,
+    });
     return res.data;
   },
 
-  /**
-   * PUT /api/users is a partial update over multipart (it carries the avatar
-   * file), so one field on its own is a valid body -- no need to resend the
-   * whole profile to flip a switch.
-   */
   setOnlineVisibility: async (visible: boolean) => {
     const formData = new FormData();
     formData.append("showOnlineStatus", String(visible));

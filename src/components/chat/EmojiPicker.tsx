@@ -1,9 +1,11 @@
 import { cn } from "@/lib/utils";
 import { useThemeStore } from "@/stores/useThemeStore";
 import { Smile } from "lucide-react";
-import { useCallback, useState } from "react";
+import { lazy, Suspense, useCallback, useRef, useState } from "react";
 import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover";
-import Picker from "@emoji-mart/react";
+import { Spinner } from "../ui/spinner";
+
+const Picker = lazy(() => import("@emoji-mart/react"));
 
 interface EmojiPickerProps {
   onChange: (value: string) => void;
@@ -13,11 +15,19 @@ const EmojiPicker = ({ onChange }: EmojiPickerProps) => {
   const { isDark } = useThemeStore();
   const [open, setOpen] = useState(false);
   const [emojiData, setEmojiData] = useState<object | null>(null);
+  const loadingRef = useRef(false);
 
-  // import() tự cache, gọi nhiều lần không tải lại
   const prefetch = useCallback(() => {
-    if (emojiData) return;
-    void import("@emoji-mart/data").then((m) => setEmojiData(m.default));
+    if (emojiData || loadingRef.current) return;
+    loadingRef.current = true;
+
+    void Promise.all([import("@emoji-mart/data"), import("@emoji-mart/react")])
+      .then(([dataMod]) => {
+        setEmojiData(dataMod.default);
+      })
+      .finally(() => {
+        loadingRef.current = false;
+      });
   }, [emojiData]);
 
   const handleOpenChange = (next: boolean) => {
@@ -37,25 +47,38 @@ const EmojiPicker = ({ onChange }: EmojiPickerProps) => {
         <Smile className="size-5" />
       </PopoverTrigger>
 
-      {emojiData && (
+      {open && emojiData && (
         <PopoverContent
-          forceMount
           side="top"
           align="end"
           sideOffset={8}
           className={cn(
             "w-auto border-none bg-transparent p-0 shadow-none",
-            "data-[state=open]:animate-none data-[state=closed]:hidden",
+            "data-[state=open]:animate-none",
           )}
         >
-          <Picker
-            theme={isDark ? "dark" : "light"}
-            data={emojiData}
-            onEmojiSelect={(emoji: { native: string }) =>
-              onChange(emoji.native)
+          <Suspense
+            fallback={
+              <div className="h-[360px] w-[320px] rounded-lg bg-popover p-3 text-xs text-muted-foreground">
+                <Spinner className="" />
+              </div>
             }
-            emojiSize={24}
-          />
+          >
+            <Picker
+              theme={isDark ? "dark" : "light"}
+              data={emojiData}
+              set="native"
+              perLine={10}
+              emojiSize={22}
+              emojiButtonSize={32}
+              maxFrequentRows={1}
+              previewPosition="none"
+              skinTonePosition="search"
+              onEmojiSelect={(emoji: { native: string }) =>
+                onChange(emoji.native)
+              }
+            />
+          </Suspense>
         </PopoverContent>
       )}
     </Popover>

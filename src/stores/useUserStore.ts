@@ -23,8 +23,7 @@ export const useUserStore = create<UserState>((set) => ({
     } catch (error) {
       console.error("Lỗi xảy ra khi setOnlineVisibility", error);
       toast.error("Không đổi được trạng thái hiển thị. Hãy thử lại.");
-      // The switch is optimistic, so the caller needs the old value back --
-      // otherwise it keeps showing a setting the server never accepted.
+
       return previous;
     }
   },

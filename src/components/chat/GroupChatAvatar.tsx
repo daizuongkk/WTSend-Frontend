@@ -1,4 +1,3 @@
-import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/stores/useAuthStore";
 import type { GroupInfo, Participant } from "@/types/chat";
 import { AvatarGroup, AvatarGroupCount } from "../ui/avatar";
@@ -21,7 +20,7 @@ const GroupChatAvatar = ({
   const extra = others.length - 1;
 
   const box = type === "sidebar" ? "size-12" : "size-8";
-  const item = type === "sidebar" ? "size-8 text-xs" : "size-5 text-[10px]";
+  //const item = type === "sidebar" ? "size-8 text-xs" : "size-5 text-[10px]";
 
   if (!first) return <div className={box} />;
 

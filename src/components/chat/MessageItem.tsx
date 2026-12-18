@@ -99,25 +99,21 @@ const MessageItem = ({
                 message.isOwn
                   ? "chat-bubble-sent text-chat-bubble-sent-fg rounded-l-lg rounded-br-none "
                   : "chat-bubble-received text-chat-bubble-received-fg rounded-r-lg rounded-tl-none",
-                // Not yet acknowledged by the server, or rejected.
                 message.pending && "opacity-70",
                 message.failed && "ring-2 ring-destructive",
               )}
             >
-              {/* break-words thay break-all: không cắt đôi từ giữa chừng. */}
               <p className="whitespace-pre-wrap wrap-break-word text-[15px] leading-relaxed">
                 {message.content}
               </p>
             </div>
 
-            {/* Tooltip thời gian — hiện khi hover */}
             <span className="shrink-0 whitespace-nowrap text-xs text-muted-foreground opacity-0 transition-opacity duration-150 group-hover:opacity-100">
               {formatMessageTime(new Date(message.createdAt))}
             </span>
           </div>
           {message.failed && (
-            // The bubble stays rather than vanishing: losing text someone just
-            // typed is worse than showing it unsent.
+
             <button
               type="button"
               onClick={() => retryMessage(message.conversationId, message.id)}

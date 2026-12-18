@@ -17,8 +17,6 @@ export const chatService = {
   },
 
   async fetchMessages(id: number, cursor: string): Promise<FetchMessageProps> {
-    // The cursor is opaque -- echo it back untouched, never parse it. Left out
-    // entirely when empty: a bare cursor= used to fail server-side binding.
     const params = new URLSearchParams({ limit: String(pageLimit) });
     if (cursor) params.set("cursor", cursor);
 
@@ -45,13 +43,10 @@ export const chatService = {
       media: media,
       conversationId: conversationId,
     });
-    // The stored message, id included. It used to read res.data.message, which
-    // never existed -- the endpoint returned a plain string.
+
     return res.data;
   },
-  // Parameter order matches ChatState.sendGroupMessage. It used to be
-  // (conversationId, imgUrl, content), and the store passed content first --
-  // the two swaps cancelled out only because MessageInput pre-swapped as well.
+
   async sendGroupMessage({
     clientMessageId,
     type,

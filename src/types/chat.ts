@@ -37,9 +37,7 @@ export interface Conversation {
   groupInfo: GroupInfo;
   participants: Participant[];
   lastMessageAt: string;
-  // seenBy: SeenUser[];
   lastMessage?: LastMessage | null;
-  // unreadCounts?: Record<string, number>; // key = userId, value = unread count
   createdAt: string;
   updatedAt: string;
 }

@@ -25,7 +25,6 @@ export interface AuthState {
   fetchMe: () => Promise<void>;
 
   refresh: () => Promise<void>;
-  /** Clears the cached conversation list. For leaving an account, not for losing a session. */
   forgetConversations: () => void;
 
   initAuth: () => Promise<void>;
@@ -39,7 +38,6 @@ export type ThemeMode = "light" | "dark" | "system";
 
 export interface ThemeState {
   mode: ThemeMode;
-  // Suy ra từ mode (và hệ thống khi mode = "system"), không lưu.
   isDark: boolean;
   setMode: (mode: ThemeMode) => void;
 }
@@ -69,8 +67,6 @@ export interface ChatState {
 
   addMessage: (message: Message) => Promise<void>;
 
-  // Optimistic send. addOptimisticMessage returns the placeholder id, or null
-  // when there is no conversation to show it in yet.
   addOptimisticMessage: (params: AddOptimisticMessageParams) => number | null;
   settleOptimisticMessage: (
     conversationId: number | null,
@@ -82,10 +78,6 @@ export interface ChatState {
     optimisticId: number | null,
   ) => void;
   retryMessage: (conversationId: number, messageId: number) => Promise<void>;
-
-  // Re-reads the newest page and merges by id. Recovery path for a realtime
-  // frame missed while the socket was down -- fetchMessages cannot do this,
-  // since it only ever pages backwards.
   refreshActiveConversation: () => Promise<void>;
 
   updateConversation: (conversation: Conversation) => void;
@@ -131,7 +123,6 @@ export interface UpdateUserParams {
 export interface UserState {
   isSaving: boolean;
   updateProfile: (formData: FormData) => Promise<void>;
-  /** Resolves to the value that is actually stored, so a failed call can revert the switch. */
   setOnlineVisibility: (visible: boolean) => Promise<boolean>;
 }
 

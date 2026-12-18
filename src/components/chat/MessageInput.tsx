@@ -37,7 +37,11 @@ const MessageInput = ({ selectedConvo }: { selectedConvo: Conversation }) => {
           content: currentValue,
         });
       } else {
-        await sendGroupMessage(selectedConvo.id, currentValue);
+        await sendGroupMessage({
+          conversationId: selectedConvo.id,
+          content: currentValue,
+          type: MessageType.TEXT,
+        });
       }
     } catch (error) {
       console.error(error);

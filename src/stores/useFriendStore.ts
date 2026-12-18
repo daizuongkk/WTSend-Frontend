@@ -30,10 +30,6 @@ export const useFriendStore = create<FriendState>((set) => ({
       return res;
     } catch (error) {
       console.error("lỗi xảy ra khi add Friend", error);
-      // Rethrown, not returned as a string. The caller passed whatever came
-      // back to toast.success, so a refusal -- already friends, request
-      // already sent, user not found -- appeared as a green toast carrying the
-      // error text, and the dialog closed as though it had worked.
       throw error;
     } finally {
       set({ loading: false });
@@ -58,9 +54,6 @@ export const useFriendStore = create<FriendState>((set) => ({
     try {
       set({ loading: true });
       await friendService.acceptFriendRequest(requestId);
-      // Only now. The service used to swallow its own failure, so this ran
-      // regardless and the request vanished from the list whether or not the
-      // friendship was ever created.
       set((state) => ({
         receivedList: state.receivedList.filter((r) => r.id !== requestId),
       }));
